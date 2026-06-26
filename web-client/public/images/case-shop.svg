@@ -1,0 +1,17 @@
+<!-- 案例卡片装饰图标 - 电商交易 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fdeccd;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#fff0ef;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="200" height="160" fill="url(#bg2)"/>
+  <!-- 购物车图标 -->
+  <rect x="70" y="45" width="60" height="40" rx="4" fill="none" stroke="#f59e0b" stroke-width="3" opacity="0.4"/>
+  <circle cx="85" cy="95" r="5" fill="#f59e0b" opacity="0.5"/>
+  <circle cx="115" cy="95" r="5" fill="#f59e0b" opacity="0.5"/>
+  <!-- 装饰元素 -->
+  <path d="M 40 60 L 50 60 M 40 70 L 55 70 M 40 80 L 45 80" stroke="#f59e0b" stroke-width="2" opacity="0.3"/>
+  <path d="M 150 60 L 160 60 M 145 70 L 160 70 M 155 80 L 160 80" stroke="#f59e0b" stroke-width="2" opacity="0.3"/>
+</svg>

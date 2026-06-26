@@ -1,0 +1,27 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: bishe-platform-web
+
+app:
+  redis:
+    enabled: false
+  sms:
+    provider: ${BISHE_SMS_PROVIDER:}
+  data-dir: ${BISHE_DATA_DIR:./data}
+  persistence-mode: ${BISHE_PERSISTENCE_MODE:json}
+  admin-token: ${BISHE_ADMIN_TOKEN:}
+  payment-callback-secret: ${BISHE_PAYMENT_CALLBACK_SECRET:}
+  max-request-bytes: 1048576
+  audit-log-limit: 1000
+  notification-limit: 1000
+  traffic-event-limit: 1000
+  rate-limit-enabled: true
+  rate-limit-window-seconds: 60
+  public-write-rate-limit: 120
+  admin-write-rate-limit: 300
+  read-rate-limit: 600
+  cors-allowed-origins: ${BISHE_CORS_ALLOWED_ORIGINS:http://localhost:5200}
+  trust-proxy-headers: ${BISHE_TRUST_PROXY_HEADERS:false}

@@ -1,0 +1,10 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.redisson.spring.starter.RedissonAutoConfigurationV2
+
+app:
+  redis:
+    enabled: false
+  admin-token: test-admin-token-32chars-long
+  payment-callback-secret: test-payment-secret-32chars

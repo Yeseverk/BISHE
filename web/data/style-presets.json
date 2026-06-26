@@ -1,0 +1,40 @@
+[ {
+  "id" : "STYLE-ACADEMIC",
+  "name" : "学院蓝专业风",
+  "tone" : "Academic pro",
+  "commercialHook" : "保留学校能接受的稳重感，同时让页面不再像默认模板。",
+  "palette" : [ "#2678ff", "#29d3a2", "#f6b044" ],
+  "heroDirection" : "蓝白学术 Hero、清晰流程、答辩材料露出",
+  "formDirection" : "分组表单、说明文字克制、错误提示明确",
+  "tableDirection" : "蓝色表头、审核列、数据表可扫读",
+  "chartDirection" : "柱状统计、预约热度、审核通过率",
+  "motionDirection" : "轻过渡、少装饰、强调可读性",
+  "status" : "ACTIVE",
+  "updatedAt" : [ 2026, 6, 11, 7, 49, 1, 814501300 ]
+}, {
+  "id" : "STYLE-BLACK-GOLD",
+  "name" : "暗色高级风",
+  "tone" : "Black premium",
+  "commercialHook" : "用黑金、冷光和大面积产品截图做信任感，适合强调高价感。",
+  "palette" : [ "#ffd36a", "#52f5d7", "#ff4d8d" ],
+  "heroDirection" : "黑金 Hero、强品牌标题、沉浸式产品舞台",
+  "formDirection" : "大输入框、低透明玻璃、付款前确认区",
+  "tableDirection" : "深色行分隔、金额高亮、审核动作突出",
+  "chartDirection" : "金色财务指标、进度环、交付状态轨迹",
+  "motionDirection" : "按钮发光、轻量数字跳动、背景网格",
+  "status" : "ACTIVE",
+  "updatedAt" : [ 2026, 6, 11, 4, 54, 46, 641159300 ]
+}, {
+  "id" : "STYLE-CYBER",
+  "name" : "科技数据风",
+  "tone" : "Cyber dashboard",
+  "commercialHook" : "第一屏要像数据作战室，适合展示型项目和前后端分离路线。",
+  "palette" : [ "#40f2ff", "#b7ff4a", "#ff4d9d" ],
+  "heroDirection" : "全屏仪表盘视觉、动态指标、强对比 CTA",
+  "formDirection" : "深色玻璃表单、发光选项、步骤式配置",
+  "tableDirection" : "紧凑高亮表格、状态标签、风险色提示",
+  "chartDirection" : "漏斗、排行、现金流卡片组合",
+  "motionDirection" : "微弱扫光、进度条流动、卡片悬浮",
+  "status" : "ACTIVE",
+  "updatedAt" : [ 2026, 6, 11, 4, 54, 46, 641159300 ]
+} ]

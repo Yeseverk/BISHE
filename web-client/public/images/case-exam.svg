@@ -1,0 +1,17 @@
+<!-- 案例卡片装饰图标 - 在线考试 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#d8f5ee;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e6f6ff;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="200" height="160" fill="url(#bg3)"/>
+  <!-- 试卷图标 -->
+  <rect x="70" y="40" width="60" height="70" rx="4" fill="white" opacity="0.8"/>
+  <line x1="80" y1="55" x2="120" y2="55" stroke="#14b8a6" stroke-width="2" opacity="0.4"/>
+  <line x1="80" y1="65" x2="120" y2="65" stroke="#14b8a6" stroke-width="2" opacity="0.4"/>
+  <line x1="80" y1="75" x2="110" y2="75" stroke="#14b8a6" stroke-width="2" opacity="0.4"/>
+  <!-- 对勾 -->
+  <path d="M 75 90 L 82 97 L 95 84" stroke="#14b8a6" stroke-width="3" fill="none" opacity="0.5"/>
+</svg>

@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: ${BISHE_DB_URL:jdbc:mysql://127.0.0.1:3306/bishe_service_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${BISHE_DB_USERNAME:bishe_app}
+    password: ${BISHE_DB_PASSWORD:change-me}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+
+app:
+  persistence-mode: jdbc
+  database-url: ${BISHE_DB_URL:jdbc:mysql://127.0.0.1:3306/bishe_service_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+  database-username: ${BISHE_DB_USERNAME:bishe_app}
+  database-password: ${BISHE_DB_PASSWORD:change-me}

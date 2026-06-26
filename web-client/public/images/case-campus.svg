@@ -1,0 +1,17 @@
+<!-- 案例卡片装饰图标 - 校园服务 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160">
+  <rect width="200" height="160" fill="url(#bg1)"/>
+  <defs>
+    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#dce8ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e7f6ff;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- 图标：服务符号 -->
+  <circle cx="100" cy="50" r="20" fill="#4f86ff" opacity="0.2"/>
+  <path d="M 90 50 L 100 60 L 110 50 M 90 70 L 100 80 L 110 70" stroke="#2f6bff" stroke-width="3" fill="none" opacity="0.4"/>
+  <!-- 装饰线条 -->
+  <line x1="30" y1="120" x2="80" y2="120" stroke="#4f86ff" stroke-width="2" opacity="0.3"/>
+  <line x1="120" y1="120" x2="170" y2="120" stroke="#4f86ff" stroke-width="2" opacity="0.3"/>
+  <circle cx="100" cy="120" r="4" fill="#2f6bff" opacity="0.5"/>
+</svg>

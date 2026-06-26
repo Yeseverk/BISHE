@@ -1,0 +1,49 @@
+[ {
+  "id" : "REQ-JSP",
+  "scenario" : "老师指定 JSP/Tomcat",
+  "matchKeyword" : "JSP",
+  "recommendedStack" : "JavaWeb + Servlet + JSP + Tomcat + MySQL",
+  "recommendedPackage" : "基础稳妥版",
+  "requiredMaterials" : [ "Tomcat 部署说明", "数据库 SQL", "源码结构说明" ],
+  "riskWarnings" : [ "传统技术栈页面不要过度前后端分离", "重点讲 Servlet、JSP、DAO 分层" ],
+  "replyScript" : "可以按老师指定 JSP/Tomcat 来规划，页面会尽量做得清楚专业，但部署方式保持学校要求。",
+  "sortOrder" : 10,
+  "status" : "ACTIVE",
+  "updatedAt" : [ 2026, 6, 11, 5, 10, 51, 948213500 ]
+}, {
+  "id" : "REQ-SSM",
+  "scenario" : "学校要求 SSM 分层",
+  "matchKeyword" : "SSM",
+  "recommendedStack" : "SSM + JSP + Bootstrap + MySQL",
+  "recommendedPackage" : "标准答辩版",
+  "requiredMaterials" : [ "Controller/Service/Mapper 说明", "数据库设计", "部署运行说明" ],
+  "riskWarnings" : [ "MyBatis 映射和分层要能讲清", "模块数量控制在可答辩范围" ],
+  "replyScript" : "SSM 路线适合标准答辩，重点整理三层架构、数据库和核心业务流程。",
+  "sortOrder" : 20,
+  "status" : "ACTIVE",
+  "updatedAt" : [ 2026, 6, 11, 5, 10, 51, 948213500 ]
+}, {
+  "id" : "REQ-VUE",
+  "scenario" : "允许前后端分离展示",
+  "matchKeyword" : "Vue",
+  "recommendedStack" : "Spring Boot + Vue3 + Element Plus + MySQL",
+  "recommendedPackage" : "增强展示版",
+  "requiredMaterials" : [ "接口说明", "前端页面结构", "数据库设计", "答辩演示梳理" ],
+  "riskWarnings" : [ "接口和跨域配置要提前确认", "页面效果越高级越要控制功能边界" ],
+  "replyScript" : "如果学校允许 Vue，建议做增强展示版，视觉更容易拉开差距，但仍以可讲清为准。",
+  "sortOrder" : 30,
+  "status" : "ACTIVE",
+  "updatedAt" : [ 2026, 6, 11, 15, 21, 37, 488514600 ]
+}, {
+  "id" : "REQ-URGENT",
+  "scenario" : "7-15 天内交付",
+  "matchKeyword" : "7",
+  "recommendedStack" : "成熟模板优先",
+  "recommendedPackage" : "紧急加急版",
+  "requiredMaterials" : [ "最小确认需求单", "部署运行说明", "演示数据" ],
+  "riskWarnings" : [ "必须限制模块", "优先复用模板", "不承诺复杂定制" ],
+  "replyScript" : "工期紧急时建议先锁定最小可演示范围，模板优先，新增需求排到下一阶段。",
+  "sortOrder" : 40,
+  "status" : "ACTIVE",
+  "updatedAt" : [ 2026, 6, 11, 5, 10, 51, 948213500 ]
+} ]

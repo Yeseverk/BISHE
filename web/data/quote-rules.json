@@ -1,0 +1,101 @@
+[ {
+  "id" : "RULE-BASE-JAVAWEB",
+  "ruleType" : "BASE_STACK",
+  "matchKeyword" : "JavaWeb",
+  "label" : "JavaWeb 基础路线",
+  "amount" : 1600,
+  "description" : "传统 JSP/Tomcat 项目基础价",
+  "sortOrder" : 10,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 80201600 ]
+}, {
+  "id" : "RULE-BASE-SSM",
+  "ruleType" : "BASE_STACK",
+  "matchKeyword" : "SSM",
+  "label" : "SSM 经典路线",
+  "amount" : 2200,
+  "description" : "经典三层架构与后台管理",
+  "sortOrder" : 20,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 80201600 ]
+}, {
+  "id" : "RULE-BASE-SPRING",
+  "ruleType" : "BASE_STACK",
+  "matchKeyword" : "Spring Boot",
+  "label" : "Spring Boot 单体路线",
+  "amount" : 2600,
+  "description" : "启动部署更轻，适合标准答辩",
+  "sortOrder" : 30,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 80201600 ]
+}, {
+  "id" : "RULE-BASE-VUE",
+  "ruleType" : "BASE_STACK",
+  "matchKeyword" : "Vue",
+  "label" : "前后端分离展示路线",
+  "amount" : 3200.00,
+  "description" : "页面表现力和接口说明更完整",
+  "sortOrder" : 40,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 8, 37, 13, 665155200 ]
+}, {
+  "id" : "RULE-STYLE-DARK",
+  "ruleType" : "STYLE",
+  "matchKeyword" : "暗色",
+  "label" : "暗色高级视觉",
+  "amount" : 500,
+  "description" : "黑金/霓虹后台视觉升级",
+  "sortOrder" : 50,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 80201600 ]
+}, {
+  "id" : "RULE-STYLE-TECH",
+  "ruleType" : "STYLE",
+  "matchKeyword" : "科技",
+  "label" : "科技数据视觉",
+  "amount" : 500,
+  "description" : "数据大屏和动态指标氛围",
+  "sortOrder" : 60,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 80201600 ]
+}, {
+  "id" : "RULE-STYLE-MOBILE",
+  "ruleType" : "STYLE",
+  "matchKeyword" : "移动端",
+  "label" : "移动端轻应用",
+  "amount" : 400,
+  "description" : "移动端卡片和触控布局",
+  "sortOrder" : 70,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 80201600 ]
+}, {
+  "id" : "RULE-MODULE",
+  "ruleType" : "EXTRA_MODULE",
+  "matchKeyword" : "",
+  "label" : "超出模块单价",
+  "amount" : 300,
+  "description" : "超过 4 个模块后的单模块评估",
+  "sortOrder" : 80,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 80201600 ]
+}, {
+  "id" : "RULE-MATERIAL",
+  "ruleType" : "EXTRA_MATERIAL",
+  "matchKeyword" : "",
+  "label" : "超出材料单价",
+  "amount" : 200,
+  "description" : "超过 3 项材料后的单项评估",
+  "sortOrder" : 90,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 80201600 ]
+}, {
+  "id" : "RULE-URGENT",
+  "ruleType" : "URGENT",
+  "matchKeyword" : "7",
+  "label" : "7 天内加急",
+  "amount" : 800,
+  "description" : "短工期排期和沟通成本",
+  "sortOrder" : 100,
+  "enabled" : true,
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 80201600 ]
+} ]

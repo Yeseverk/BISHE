@@ -1,0 +1,108 @@
+/* 航恺 · 深色主题 Design Tokens */
+
+:root[data-theme="dark"] {
+  /* ===== 背景色 ===== */
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #0f1420;
+  --bg-tertiary: #1a1f2e;
+  --bg-elevated: #1e2330;
+
+  /* Hero区专属渐变背景 */
+  --bg-gradient: linear-gradient(135deg, #0a0e1a 0%, #1a1f3a 50%, #0f1420 100%);
+  --hero-gradient: radial-gradient(ellipse at top, rgba(123, 97, 255, 0.15) 0%, transparent 60%),
+                    radial-gradient(ellipse at bottom left, rgba(74, 144, 226, 0.12) 0%, transparent 50%),
+                    linear-gradient(135deg, #0a0e1a 0%, #12162a 100%);
+
+  /* ===== 文字颜色 ===== */
+  --text-primary: #ffffff;
+  --text-secondary: #c7d2e1;
+  --text-tertiary: #8b95a8;
+  --text-inverse: #0a0e1a;
+
+  /* ===== 边框颜色 ===== */
+  --border-default: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+
+  /* ===== 品牌色(深色模式调亮) ===== */
+  --brand-primary: #4a90e2;
+  --brand-hover: #5ba0f2;
+  --brand-light: #6fb0ff;
+  --brand-bg: rgba(74, 144, 226, 0.15);
+  --brand-border: rgba(74, 144, 226, 0.25);
+
+  /* ===== 强调色(深色模式专属) ===== */
+  --accent-blue: #4a90e2;
+  --accent-green: #00d084;
+  --accent-orange: #ff6b35;
+  --accent-purple: #a78bfa;
+
+  /* ===== 语义色(深色适配) ===== */
+  --success: #00d084;
+  --success-bg: rgba(0, 208, 132, 0.15);
+  --warning: #ffa726;
+  --warning-bg: rgba(255, 167, 38, 0.15);
+  --error: #ff5c5c;
+  --error-bg: rgba(255, 92, 92, 0.15);
+  --info: #4a90e2;
+  --info-bg: rgba(74, 144, 226, 0.15);
+
+  /* ===== 玻璃效果(深色半透明) ===== */
+  --glass-bg: rgba(20, 24, 36, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.6);
+  --glass-highlight: rgba(255, 255, 255, 0.05);
+
+  --glass-solid-bg: rgba(30, 35, 48, 0.85);
+  --glass-solid-border: rgba(255, 255, 255, 0.12);
+  --glass-solid-shadow: 0 14px 40px -22px rgba(0, 0, 0, 0.7);
+
+  /* ===== 阴影(深色加深) ===== */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 30px 60px rgba(0, 0, 0, 0.6);
+
+  /* ===== 按钮阴影(深色模式发光) ===== */
+  --btn-primary-shadow:
+    0 0 20px rgba(74, 144, 226, 0.4),
+    0 14px 30px -12px rgba(74, 144, 226, 0.6);
+  --btn-primary-hover-shadow:
+    0 0 30px rgba(74, 144, 226, 0.6),
+    0 20px 40px -12px rgba(74, 144, 226, 0.8);
+
+  /* ===== 霓虹发光效果 ===== */
+  --glow-blue: 0 0 20px rgba(74, 144, 226, 0.5);
+  --glow-blue-strong: 0 0 30px rgba(74, 144, 226, 0.7);
+  --glow-green: 0 0 20px rgba(0, 208, 132, 0.5);
+  --glow-orange: 0 0 20px rgba(255, 107, 53, 0.5);
+  --glow-purple: 0 0 20px rgba(167, 139, 250, 0.5);
+
+  /* ===== 背景渐变(深色紫蓝) ===== */
+  --bg-gradient:
+    radial-gradient(1200px 800px at 50% -10%, rgba(74, 144, 226, 0.15), transparent 70%),
+    radial-gradient(1000px 700px at 80% 0%, rgba(167, 139, 250, 0.12), transparent 65%),
+    radial-gradient(900px 600px at 20% 100%, rgba(0, 208, 132, 0.08), transparent 60%),
+    linear-gradient(180deg, #0a0e1a 0%, #0f1420 50%, #141824 100%);
+
+  /* ===== Hero区特殊渐变(深色模式专属) ===== */
+  --hero-gradient:
+    radial-gradient(1400px 900px at 50% 20%, rgba(74, 144, 226, 0.25), transparent 60%),
+    radial-gradient(1200px 800px at 70% 10%, rgba(167, 139, 250, 0.18), transparent 55%),
+    linear-gradient(135deg, #0a0e1a 0%, #141824 50%, #1e2330 100%);
+
+  /* ===== 选区/焦点(深色发光) ===== */
+  --selection-bg: rgba(74, 144, 226, 0.25);
+  --focus-ring: rgba(74, 144, 226, 0.5);
+
+  /* ===== 滚动条(深色) ===== */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.12);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.20);
+
+  /* ===== 卡片hover发光 ===== */
+  --card-hover-glow:
+    0 0 0 1px rgba(74, 144, 226, 0.4),
+    0 0 20px rgba(74, 144, 226, 0.3),
+    0 22px 60px -24px rgba(74, 144, 226, 0.4);
+}

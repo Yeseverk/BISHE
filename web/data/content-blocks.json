@@ -1,0 +1,37 @@
+[ {
+  "id" : "CMS-HERO",
+  "slot" : "homepage-hero",
+  "title" : "把普通毕设项目，包装成更有展示欲的答辩方案",
+  "subtitle" : "Premium Java Project Studio",
+  "body" : "从需求评估、技术路线、视觉包装到答辩交付，全流程把学生项目打磨成可演示、可报价、可追踪的商业化方案。",
+  "ctaLabel" : "立即配置方案",
+  "ctaTarget" : "studio",
+  "visualTag" : "neon-dashboard",
+  "sortOrder" : 10,
+  "status" : "PUBLISHED",
+  "updatedAt" : [ 2026, 6, 11, 8, 37, 13, 597308300 ]
+}, {
+  "id" : "CMS-FAQ-PRICE",
+  "slot" : "faq",
+  "title" : "为什么不直接展示最终价格？",
+  "subtitle" : "Pricing Logic",
+  "body" : "价格需要绑定技术路线、模块数量、工期和交付材料，先评估再报价更可控。",
+  "ctaLabel" : "查看评估逻辑",
+  "ctaTarget" : "routes",
+  "visualTag" : "pricing",
+  "sortOrder" : 20,
+  "status" : "PUBLISHED",
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 69848500 ]
+}, {
+  "id" : "CMS-CASE-VUE",
+  "slot" : "case",
+  "title" : "Spring Boot + Vue 展示增强路线",
+  "subtitle" : "Case Library",
+  "body" : "适合希望页面显得高级、后台看板有冲击力的展示型学生。",
+  "ctaLabel" : "查看案例",
+  "ctaTarget" : "cases",
+  "visualTag" : "vue-premium",
+  "sortOrder" : 30,
+  "status" : "PUBLISHED",
+  "updatedAt" : [ 2026, 6, 11, 4, 45, 59, 69848500 ]
+} ]

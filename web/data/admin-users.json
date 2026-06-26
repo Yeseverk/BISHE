@@ -1,0 +1,56 @@
+[ {
+  "id" : "USR-SUPER",
+  "name" : "主理人",
+  "role" : "SUPER_ADMIN",
+  "roleName" : "超级管理员",
+  "token" : null,
+  "tokenHash" : "91c16f0d6cc1bec3c3603972182a07c66ff4fa71618a975e963d6dbe42b6dd37",
+  "permissions" : [ "*" ],
+  "status" : "ACTIVE",
+  "lastLoginAt" : [ 2026, 6, 11, 15, 21, 30, 432022300 ],
+  "createdAt" : [ 2026, 6, 10, 4, 45, 58, 980427700 ]
+}, {
+  "id" : "USR-CS",
+  "name" : "客服顾问",
+  "role" : "CUSTOMER_SERVICE",
+  "roleName" : "客服",
+  "token" : null,
+  "tokenHash" : "dab52b7ba30e854696dc77f79d9f54d37c442c9557b896a1b0bedf8109fcaa9b",
+  "permissions" : [ "lead:read", "lead:write", "ticket:write", "analytics:read", "content:read", "ticket:read", "style:read", "catalog:read", "quote:read", "quote:write", "order:read", "notification:read", "notification:write" ],
+  "status" : "ACTIVE",
+  "lastLoginAt" : [ 2026, 6, 11, 15, 21, 31, 224246800 ],
+  "createdAt" : [ 2026, 6, 9, 4, 45, 58, 980427700 ]
+}, {
+  "id" : "USR-PM",
+  "name" : "项目负责人",
+  "role" : "PROJECT_OWNER",
+  "roleName" : "项目负责人",
+  "token" : null,
+  "tokenHash" : "6a6e458c3881d320a53cb667b59e54280c3b352187439edbd71289366f0298a3",
+  "permissions" : [ "order:write", "deliverable:write", "template:read", "lead:read", "analytics:read", "order:read", "deliverable:read", "style:read", "catalog:read", "quote:read", "ticket:read", "ticket:write", "notification:read", "notification:write" ],
+  "status" : "ACTIVE",
+  "lastLoginAt" : null,
+  "createdAt" : [ 2026, 6, 8, 4, 45, 58, 980427700 ]
+}, {
+  "id" : "USR-FIN",
+  "name" : "财务",
+  "role" : "FINANCE",
+  "roleName" : "财务",
+  "token" : null,
+  "tokenHash" : "def24dcaa2767d3713d3e4753dae47336790dedc1b248e065e66e29255466e1e",
+  "permissions" : [ "payment:write", "refund:write", "analytics:read", "payment:read", "refund:read", "lead:read", "quote:read", "order:read", "notification:read", "notification:write" ],
+  "status" : "ACTIVE",
+  "lastLoginAt" : null,
+  "createdAt" : [ 2026, 6, 7, 4, 45, 58, 980427700 ]
+}, {
+  "id" : "USR-DEV",
+  "name" : "开发执行",
+  "role" : "DEVELOPER",
+  "roleName" : "开发/辅导人员",
+  "token" : null,
+  "tokenHash" : "db7709c66e862ca558ef08741059a41ed2ce4c3af54adc04a1d8c1d20a4daad1",
+  "permissions" : [ "lead:read", "order:read", "deliverable:read", "deliverable:write", "template:read", "ticket:read", "style:read", "catalog:read" ],
+  "status" : "ACTIVE",
+  "lastLoginAt" : null,
+  "createdAt" : [ 2026, 6, 7, 15, 17, 0, 422616800 ]
+} ]

@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Frontend builds
+dist/
+build/
+build-output/
+web-client/dist/
+web-client/tmp-audit/
+
+# Java builds
+target/
+web/target/
+
+# Logs and runtime pids
+*.log
+*.pid
+*.out
+*.err
+
+# Local environment and secrets
+.env
+.env.local
+.env.*.local
+*.keystore
+*.p12
+*.pem
+
+# Backups and temporary files
+*.bak
+*.tmp
+*.temp
+*.dump
+*.dumpstream
+backups/
+web/data/backups/
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Tool caches
+.cache/
+.turbo/
+.eslintcache

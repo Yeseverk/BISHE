@@ -1,0 +1,34 @@
+[ {
+  "id" : "TPL-CAMPUS-TRADE",
+  "templateName" : "校园二手交易展示模板",
+  "projectType" : "校园二手交易平台",
+  "techStack" : "Spring Boot + Vue3 + Element Plus + MySQL",
+  "defaultModules" : [ "登录注册", "商品发布", "订单管理", "评论留言", "统计报表" ],
+  "databaseTemplate" : "user、goods、order、comment、favorite、notice",
+  "pageTemplate" : "暗色数据首页、商品卡片流、订单管理台、统计看板",
+  "deliveryTemplate" : "源码、SQL、运行说明、数据库说明、答辩演示稿",
+  "status" : "ACTIVE",
+  "createdAt" : [ 2026, 6, 11, 1, 19, 14, 763974000 ]
+}, {
+  "id" : "TPL-SSM-LAB",
+  "templateName" : "实验室预约稳妥模板",
+  "projectType" : "实验室设备预约系统",
+  "techStack" : "SSM + JSP + Bootstrap + MySQL",
+  "defaultModules" : [ "设备档案", "预约申请", "审核管理", "归还记录", "公告通知" ],
+  "databaseTemplate" : "user、equipment、reservation、approval、repair_log",
+  "pageTemplate" : "学院蓝登录页、预约列表、审核表单、设备详情",
+  "deliveryTemplate" : "源码、SQL、Tomcat 部署说明、源码结构说明",
+  "status" : "ACTIVE",
+  "createdAt" : [ 2026, 6, 11, 1, 19, 14, 763974000 ]
+}, {
+  "id" : "TPL-EXAM",
+  "templateName" : "在线考试答辩模板",
+  "projectType" : "在线考试管理系统",
+  "techStack" : "Spring Boot + Thymeleaf + MySQL",
+  "defaultModules" : [ "题库管理", "试卷管理", "在线考试", "自动判分", "成绩分析" ],
+  "databaseTemplate" : "user、question、paper、exam_record、score",
+  "pageTemplate" : "商务系统首页、题库表格、考试页面、成绩图表",
+  "deliveryTemplate" : "源码、SQL、接口说明、答辩演示流程",
+  "status" : "ACTIVE",
+  "createdAt" : [ 2026, 6, 11, 1, 19, 14, 763974000 ]
+} ]
