@@ -1,3 +1,5 @@
+import { loginAccount } from './check_helpers.mjs';
+
 const API = 'http://127.0.0.1:8088/api';
 const ADMIN_TOKEN = 'demo-admin-token';
 
@@ -16,6 +18,7 @@ async function request(path, options = {}) {
   return body.data;
 }
 
+const contact = `workflow-${Date.now()}@example.com`;
 const lead = await request('/public/leads', {
   method: 'POST',
   body: JSON.stringify({
@@ -27,7 +30,7 @@ const lead = await request('/public/leads', {
     deadline: '30天内',
     budgetIntent: '希望做得精致一点',
     schoolRequirement: '老师要求能本地运行，答辩时需要页面展示和数据库设计说明。',
-    contact: 'wechat-demo'
+    contact
   })
 });
 
@@ -67,7 +70,10 @@ const paid = await request(`/admin/payments/${payment.id}/simulate-paid`, {
   headers: adminHeaders
 });
 
-const publicOrder = await request(`/public/orders/${order.id}`);
+const portal = await loginAccount({ contact, displayName: '工作流验证同学' });
+const publicOrder = await request(`/public/orders/${order.id}`, {
+  headers: { 'X-Student-Token': portal.account.token }
+});
 
 console.log(JSON.stringify({
   ok: true,

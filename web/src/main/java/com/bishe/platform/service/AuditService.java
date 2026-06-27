@@ -2,6 +2,7 @@ package com.bishe.platform.service;
 
 import com.bishe.platform.common.AuditContext;
 import com.bishe.platform.config.AppProperties;
+import com.bishe.platform.model.AdminUser;
 import com.bishe.platform.model.NotificationItem;
 import com.bishe.platform.model.OperationLog;
 import org.springframework.stereotype.Service;
@@ -85,9 +86,21 @@ public class AuditService {
         String currentActor = AuditContext.currentActor();
         String cleanActor = defaultText(actor, "");
         if (!currentActor.isBlank() && (cleanActor.isBlank() || "admin".equalsIgnoreCase(cleanActor) || "system".equalsIgnoreCase(cleanActor))) {
-            return currentActor;
+            return displayActor(currentActor);
         }
-        return defaultText(cleanActor, "system");
+        return defaultText(displayActor(cleanActor), "system");
+    }
+
+    private String displayActor(String actor) {
+        if (actor == null || actor.isBlank()) {
+            return actor;
+        }
+        return store.readAdminUsers().stream()
+                .filter(user -> actor.equals(user.getId()))
+                .map(AdminUser::getName)
+                .filter(name -> name != null && !name.isBlank())
+                .findFirst()
+                .orElse(actor);
     }
 
     private <T> List<T> retainNewest(List<T> items, int limit) {

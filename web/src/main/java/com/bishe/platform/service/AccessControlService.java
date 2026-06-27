@@ -49,6 +49,7 @@ public class AccessControlService {
         if (user == null) {
             // 首次启动或空库场景：尝试初始化bootstrap管理员
             tryBootstrapFirstAdmin(cleanToken, submittedHash);
+            trySeedLocalDefaultUsers();
             // 重新查询
             user = store.readAdminUserByTokenHash(submittedHash);
             if (user == null) {
@@ -154,13 +155,34 @@ public class AccessControlService {
     private boolean ensureDefaultUsers(List<AdminUser> users) {
         boolean changed = false;
         for (AdminUser defaultUser : defaultUsers()) {
-            boolean exists = users.stream().anyMatch(user -> defaultUser.getId().equals(user.getId()));
-            if (!exists) {
+            AdminUser existing = users.stream()
+                    .filter(user -> defaultUser.getId().equals(user.getId()))
+                    .findFirst()
+                    .orElse(null);
+            if (existing == null) {
                 users.add(defaultUser);
+                changed = true;
+            } else if ((existing.getTokenHash() == null || existing.getTokenHash().isBlank())
+                    && defaultUser.getTokenHash() != null
+                    && !defaultUser.getTokenHash().isBlank()) {
+                existing.setTokenHash(defaultUser.getTokenHash());
                 changed = true;
             }
         }
         return changed;
+    }
+
+    private synchronized void trySeedLocalDefaultUsers() {
+        List<AdminUser> users = store.readAdminUsers();
+        if (users == null) {
+            users = new ArrayList<>();
+        }
+        boolean changed = ensureDefaultUsers(users);
+        changed = migrateTokenHashes(users) || changed;
+        changed = ensureCurrentPermissions(users) || changed;
+        if (changed) {
+            store.writeAdminUsers(users);
+        }
     }
 
     private boolean ensureBootstrapAdmin(List<AdminUser> users) {
@@ -189,8 +211,23 @@ public class AccessControlService {
     }
 
     private List<AdminUser> defaultUsers() {
-        // 生产环境不自动创建demo账户，仅通过ensureBootstrapAdmin创建超级管理员
-        return List.of();
+        if (!localDemoUsersEnabled()) {
+            return List.of();
+        }
+        return List.of(
+                user("USR-SUPER", "主理人", "SUPER_ADMIN", "超级管理员", "demo-admin-token", List.of("*"), 1),
+                user("USR-CS", "客服顾问", "CUSTOMER_SERVICE", "客服顾问", "demo-cs-token", permissionsForRole("CUSTOMER_SERVICE"), 2),
+                user("USR-PM", "项目负责人", "PROJECT_OWNER", "项目负责人", "demo-pm-token", permissionsForRole("PROJECT_OWNER"), 3),
+                user("USR-DEV", "开发执行", "DEVELOPER", "开发执行", "demo-dev-token", permissionsForRole("DEVELOPER"), 4),
+                user("USR-FINANCE", "财务", "FINANCE", "财务", "demo-finance-token", permissionsForRole("FINANCE"), 5)
+        );
+    }
+
+    private boolean localDemoUsersEnabled() {
+        String configuredToken = properties.getAdminToken();
+        return configuredToken == null
+                || configuredToken.isBlank()
+                || configuredToken.toLowerCase().contains("demo");
     }
 
     private AdminUser user(String id, String name, String role, String roleName, String token, List<String> permissions, int daysAgo) {

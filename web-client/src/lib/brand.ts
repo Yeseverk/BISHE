@@ -12,7 +12,7 @@ export const NAV_LINKS = [
   { label: '首页', to: '/' },
   { label: '项目', to: '/projects' },
   { label: '单独设计', to: '/custom' },
-  { label: '我的订单', to: '/account' },
+  { label: '用户中心', to: '/account' },
 ];
 
 export const HOME_STATS = [

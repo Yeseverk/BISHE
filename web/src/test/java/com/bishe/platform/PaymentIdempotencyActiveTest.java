@@ -13,7 +13,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -49,13 +48,22 @@ class PaymentIdempotencyActiveTest {
     }
 
     @Test
+    void reusedClientRequestIdWithSamePayloadReturnsExistingPayment() {
+        Payment existing = payment("WECHAT");
+        existing.setId("PAY-OLD");
+        when(store.readPayments()).thenReturn(List.of(existing));
+
+        Payment result = paymentService.create(payment("WECHAT"));
+
+        assertEquals("PAY-OLD", result.getId());
+        verify(store, never()).writePayments(any());
+    }
+
+    @Test
     void reusedClientRequestIdWithDifferentChannelIsRejected() {
         Payment existing = payment("WECHAT");
         existing.setId("PAY-OLD");
-        when(store.readPayments())
-                .thenReturn(new ArrayList<>())
-                .thenReturn(List.of(existing));
-        doThrow(new IllegalStateException("duplicate idempotency key")).when(store).writePayments(any());
+        when(store.readPayments()).thenReturn(List.of(existing));
 
         Payment incoming = payment("ALIPAY");
 

@@ -96,13 +96,13 @@ export default function ConfigPage() {
     <div className="py-10">
       <Container>
         <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <GlassCard className="p-8">
+          <GlassCard className="p-8 lg:sticky lg:top-24 lg:self-start">
             <span className="badge">Custom Request</span>
-            <h1 className="mt-4 text-4xl font-black tracking-tight text-white">单独设计你的项目方案</h1>
-            <p className="mt-4 text-sm leading-7 text-white/56">
+            <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-950">单独设计你的项目方案</h1>
+            <p className="mt-4 text-sm leading-7 text-slate-600">
               如果项目商城里没有完全匹配的题目，直接提交你的学校要求。后端会创建真实线索，顾问按编号与你沟通。
             </p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
               <MiniStat value={options.projectTypes.length} label="方向模板" />
               <MiniStat value={options.modules.length} label="功能选项" />
               <MiniStat value={optionsSource === 'backend' ? 'Live' : 'Local'} label="配置来源" />
@@ -110,8 +110,8 @@ export default function ConfigPage() {
             {result && (
               <div className="mt-6 rounded-2xl border border-[var(--success)]/30 bg-[var(--success)]/10 p-5">
                 <span className="badge">Lead Created</span>
-                <div className="mt-3 text-xl font-black text-white">需求已创建：{result.id}</div>
-                <p className="mt-2 text-sm leading-6 text-white/55">请保存编号，后续可用同一联系方式登录账户中心查看进度。</p>
+                <div className="mt-3 text-xl font-black text-slate-950">需求已创建：{result.id}</div>
+                <p className="mt-2 text-sm leading-6 text-slate-600">请保存编号，后续可用同一联系方式登录账户中心查看进度。</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Link to="/account">
                     <Button variant="secondary">打开账户中心</Button>
@@ -152,7 +152,7 @@ export default function ConfigPage() {
             />
 
             <label className="mt-5 block">
-              <span className="mb-2 block text-sm font-bold text-white/66">学校要求</span>
+              <span className="mb-2 block text-sm font-bold text-slate-700">学校要求</span>
               <textarea
                 className="field min-h-[120px] px-3 py-3"
                 value={schoolRequirement}
@@ -180,7 +180,7 @@ function Field({ label, value, onChange, placeholder }: {
 }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-bold text-white/66">{label}</span>
+      <span className="mb-2 block text-sm font-bold text-slate-700">{label}</span>
       <input className="field h-11 px-3" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
     </label>
   );
@@ -194,7 +194,7 @@ function OptionStrip({ title, items, selected, onSelect }: {
 }) {
   return (
     <div className="mt-5">
-      <div className="text-sm font-bold text-white/66">{title}</div>
+      <div className="text-sm font-bold text-slate-700">{title}</div>
       <div className="mt-3 flex flex-wrap gap-2">
         {items.slice(0, 8).map((item) => (
           <button
@@ -203,8 +203,8 @@ function OptionStrip({ title, items, selected, onSelect }: {
             onClick={() => onSelect(item)}
             className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
               selected === item
-                ? 'border-white bg-white text-black'
-                : 'border-white/10 bg-white/[0.035] text-white/50 hover:border-white/25 hover:text-white'
+                ? 'border-slate-950 bg-slate-950 text-white'
+                : 'border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700'
             }`}
           >
             {item}
@@ -223,7 +223,7 @@ function ChoiceGroup({ title, items, selected, onToggle }: {
 }) {
   return (
     <div className="mt-5">
-      <div className="text-sm font-bold text-white/66">{title}</div>
+      <div className="text-sm font-bold text-slate-700">{title}</div>
       <div className="mt-3 flex flex-wrap gap-2">
         {items.map((item) => (
           <button
@@ -232,8 +232,8 @@ function ChoiceGroup({ title, items, selected, onToggle }: {
             onClick={() => onToggle(item)}
             className={`rounded-xl border px-3 py-2 text-sm font-bold transition ${
               selected.includes(item)
-                ? 'border-white bg-white text-black'
-                : 'border-white/10 bg-white/[0.04] text-white/55 hover:text-white'
+                ? 'border-slate-950 bg-slate-950 text-white'
+                : 'border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700'
             }`}
           >
             {item}
@@ -246,9 +246,9 @@ function ChoiceGroup({ title, items, selected, onToggle }: {
 
 function MiniStat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
-      <div className="text-xl font-black text-white">{value}</div>
-      <div className="mt-1 text-xs text-white/42">{label}</div>
+    <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <div className="text-xl font-black text-slate-950">{value}</div>
+      <div className="mt-1 text-xs text-slate-500">{label}</div>
     </div>
   );
 }

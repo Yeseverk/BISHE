@@ -1,3 +1,5 @@
+import { loginAccount } from './check_helpers.mjs';
+
 const API = 'http://127.0.0.1:8088/api';
 const SUPER = { 'X-Admin-Token': 'demo-admin-token' };
 const CS = { 'X-Admin-Token': 'demo-cs-token' };
@@ -59,7 +61,7 @@ assert(users.every((user) => !Object.hasOwn(user, 'tokenHash')), 'admin users sh
 const csSession = (await request('/admin/session', { headers: CS })).body.data;
 assert(csSession.user.permissions.includes('quote:write'), 'customer service should be allowed to quote leads');
 
-const contact = `access-control-${suffix}`;
+const contact = `access-control-${suffix}@example.com`;
 const lead = (await request('/public/leads', {
   method: 'POST',
   body: JSON.stringify({
@@ -116,18 +118,12 @@ await expectFailure('/admin/orders', {
   body: JSON.stringify({ leadId: lead.id, quoteId: quote.id })
 }, 403);
 
-const portal = (await request('/public/accounts/login', {
-  method: 'POST',
-  body: JSON.stringify({ contact, displayName: '访问控制验证同学' })
-})).body.data;
+const portal = await loginAccount({ contact, displayName: '访问控制验证同学' });
 const studentHeaders = { 'X-Student-Token': portal.account.token };
 
-const otherPortal = (await request('/public/accounts/login', {
-  method: 'POST',
-  body: JSON.stringify({ contact: `other-${suffix}`, displayName: '无权账户' })
-})).body.data;
+const otherPortal = await loginAccount({ contact: `other-${suffix}@example.com`, displayName: '无权账户' });
 
-await expectFailure(`/public/orders/${order.id}/files`, {}, 401, '账户令牌');
+await expectFailure(`/public/orders/${order.id}/files`, {}, 401, '认证令牌');
 await expectFailure(`/public/orders/${order.id}/files`, {
   headers: { 'X-Student-Token': otherPortal.account.token }
 }, 403, '无权');

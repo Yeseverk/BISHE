@@ -1,3 +1,5 @@
+import { loginAccount } from './check_helpers.mjs';
+
 const API = 'http://127.0.0.1:8088/api';
 const ADMIN_TOKEN = 'demo-admin-token';
 
@@ -22,7 +24,7 @@ const templates = await request('/admin/templates', { headers });
 const analyticsBefore = await request('/admin/analytics', { headers });
 const logsBefore = await request('/admin/logs', { headers });
 const noticesBefore = await request('/admin/notifications', { headers });
-const contact = `wechat-ops-demo-${Date.now()}`;
+const contact = `ops-demo-${Date.now()}@example.com`;
 
 const lead = await request('/public/leads', {
   method: 'POST',
@@ -67,13 +69,7 @@ const file = await request('/admin/deliverables', {
   })
 });
 
-const portal = await request('/public/accounts/login', {
-  method: 'POST',
-  body: JSON.stringify({
-    contact,
-    displayName: '运营流程验证同学'
-  })
-});
+const portal = await loginAccount({ contact, displayName: '运营流程验证同学' });
 const studentHeaders = { 'X-Student-Token': portal.account.token };
 
 const publicUpload = await request(`/public/orders/${order.id}/files`, {

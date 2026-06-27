@@ -25,8 +25,8 @@ export default function ConversionDock() {
 
   return (
     <div className="pointer-events-none fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 xl:block">
-      <div className="pointer-events-auto flex w-[68px] flex-col items-stretch gap-2 rounded-2xl border border-white/[0.08] bg-[#070a11]/88 p-2 shadow-[0_24px_70px_rgba(0,0,0,0.38)] backdrop-blur-xl">
-        <div className="rounded-xl border border-white/[0.08] bg-white/[0.035] px-2 py-2 text-center text-[10px] font-bold uppercase tracking-[0.18em] text-white/36">
+      <div className="pointer-events-auto flex w-[68px] flex-col items-stretch gap-2 rounded-2xl border border-slate-200 bg-white/[0.88] p-2 shadow-[0_24px_70px_rgba(16,24,40,0.14)] backdrop-blur-xl">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-center text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
           HangKai
         </div>
         {actions.map((action) => (
@@ -34,14 +34,14 @@ export default function ConversionDock() {
             key={action.to}
             to={action.to}
             onClick={() => trackEvent({ eventType: 'CTA_CLICK', target: action.target })}
-            className="relative flex h-[58px] flex-col items-center justify-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.045] px-1 text-[11px] font-bold text-white/70 transition hover:bg-white hover:text-black"
+            className="relative flex h-[58px] flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-1 text-[11px] font-bold text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={action.icon} />
             </svg>
             {action.label}
             {action.to === '/cart' && count > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-black text-black">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-950 px-1 text-[11px] font-black text-white">
                 {count}
               </span>
             )}

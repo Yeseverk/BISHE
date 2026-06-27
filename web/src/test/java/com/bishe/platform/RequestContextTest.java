@@ -21,6 +21,14 @@ class RequestContextTest {
     }
 
     @Test
+    void bindGeneratesPublicRequestIdFormatWhenMissing() {
+        String requestId = RequestContext.bind("");
+
+        assertTrue(requestId.matches("REQ-[A-Z0-9]{12}"));
+        assertEquals(requestId, RequestContext.currentRequestId());
+    }
+
+    @Test
     void bindReplacesUnsafeClientRequestId() {
         String requestId = RequestContext.bind("bad\"}\r\nX-Evil: true");
 

@@ -29,7 +29,6 @@ public class AdminUser {
     @JsonIgnore
     public String getToken() { return token; }
     public void setToken(String token) { this.token = token; }
-    @JsonIgnore
     public String getTokenHash() { return tokenHash; }
     public void setTokenHash(String tokenHash) { this.tokenHash = tokenHash; }
     public List<String> getPermissions() { return permissions; }

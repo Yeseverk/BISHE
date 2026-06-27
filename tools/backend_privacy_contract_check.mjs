@@ -1,3 +1,5 @@
+import { loginAccount } from './check_helpers.mjs';
+
 const API = 'http://127.0.0.1:8088/api';
 const SUPER = { 'X-Admin-Token': 'demo-admin-token' };
 
@@ -26,13 +28,7 @@ const suffix = String(Date.now()).slice(-8);
 const phone = `139${suffix}`;
 const email = `privacy-${suffix}@example.com`;
 
-const accountPortal = await request('/public/accounts/login', {
-  method: 'POST',
-  body: JSON.stringify({
-    contact: phone,
-    displayName: '隐私检查用户'
-  })
-});
+const accountPortal = await loginAccount({ contact: phone, displayName: '隐私检查用户' });
 const accountId = accountPortal.account.id;
 
 const lead = await request('/public/leads', {

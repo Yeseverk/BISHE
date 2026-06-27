@@ -3,22 +3,28 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
-  --bg: #070a11;
-  --bg-soft: #0b1019;
-  --panel: rgba(18, 24, 36, 0.78);
-  --panel-solid: #111824;
-  --panel-hover: #172131;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --text: #f7f9fc;
-  --text-soft: #b8c1d1;
-  --muted: #758195;
-  --brand: #7c8cff;
-  --brand-strong: #a8b3ff;
-  --success: #3ddc97;
-  --warning: #ffb454;
-  --danger: #ff6b7a;
+  color-scheme: light;
+  --page-bg: #f8fafc;
+  --page-soft: #eef4ff;
+  --ink: #101828;
+  --ink-soft: #344054;
+  --muted: #667085;
+  --line: rgba(15, 23, 42, 0.09);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --panel: rgba(255, 255, 255, 0.82);
+  --panel-solid: #ffffff;
+  --brand: #3157d5;
+  --brand-strong: #173b9c;
+  --accent-cyan: #11a7a2;
+  --accent-gold: #c88a19;
+  --accent-rose: #e3506c;
+  --success: #12966b;
+  --warning: #c77912;
+  --danger: #d63855;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: light;
 }
 
 * {
@@ -34,13 +40,13 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  color: var(--text);
+  color: var(--ink);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC",
     "Microsoft YaHei", "Segoe UI", sans-serif;
   background:
-    linear-gradient(118deg, rgba(124, 140, 255, 0.12), transparent 36%),
-    linear-gradient(242deg, rgba(61, 220, 151, 0.08), transparent 34%),
-    linear-gradient(180deg, #06080e 0%, #0a0f18 48%, #080b12 100%);
+    radial-gradient(900px 520px at 10% -8%, rgba(49, 87, 213, 0.14), transparent 62%),
+    radial-gradient(840px 520px at 92% 0%, rgba(17, 167, 162, 0.12), transparent 58%),
+    linear-gradient(180deg, #ffffff 0%, var(--page-bg) 42%, #eef3f9 100%);
 }
 
 button,
@@ -60,7 +66,7 @@ a {
 }
 
 ::selection {
-  background: rgba(124, 140, 255, 0.34);
+  background: rgba(49, 87, 213, 0.16);
 }
 
 ::-webkit-scrollbar {
@@ -70,7 +76,7 @@ a {
 ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.18);
   background-clip: padding-box;
 }
 
@@ -78,28 +84,30 @@ a {
   .page-shell {
     min-height: 100vh;
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 72px 72px;
+      linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+    background-size: 96px 96px;
   }
 
   .market-panel {
     border: 1px solid var(--line);
-    background: linear-gradient(180deg, rgba(18, 25, 38, 0.86), rgba(11, 16, 25, 0.82));
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.78)),
+      var(--panel);
+    box-shadow: 0 24px 70px rgba(16, 24, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(18px);
   }
 
   .market-panel-solid {
     border: 1px solid var(--line);
     background: var(--panel-solid);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 18px 50px rgba(16, 24, 40, 0.08);
   }
 
   .section-card {
     border-radius: 20px;
     border: 1px solid var(--line);
-    background: rgba(17, 24, 36, 0.72);
+    background: rgba(255, 255, 255, 0.88);
   }
 
   .btn-primary {
@@ -108,16 +116,17 @@ a {
     justify-content: center;
     gap: 0.5rem;
     border-radius: 12px;
-    background: #f8fafc;
-    color: #05070d;
-    font-weight: 800;
-    box-shadow: 0 16px 36px rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(23, 59, 156, 0.92);
+    background: linear-gradient(180deg, #3157d5, #173b9c);
+    color: #ffffff;
+    font-weight: 850;
+    box-shadow: 0 16px 34px rgba(49, 87, 213, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   }
 
   .btn-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 20px 44px rgba(255, 255, 255, 0.2);
+    box-shadow: 0 22px 48px rgba(49, 87, 213, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.32);
   }
 
   .btn-secondary {
@@ -126,17 +135,18 @@ a {
     justify-content: center;
     gap: 0.5rem;
     border-radius: 12px;
-    border: 1px solid var(--line-strong);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    font-weight: 750;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--ink);
+    font-weight: 800;
+    box-shadow: 0 10px 26px rgba(16, 24, 40, 0.05);
     transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   }
 
   .btn-secondary:hover {
     transform: translateY(-1px);
-    border-color: rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(49, 87, 213, 0.22);
+    background: #ffffff;
   }
 
   .btn-soft {
@@ -145,35 +155,36 @@ a {
     justify-content: center;
     gap: 0.5rem;
     border-radius: 12px;
-    border: 1px solid rgba(124, 140, 255, 0.34);
-    background: rgba(124, 140, 255, 0.12);
-    color: var(--brand-strong);
-    font-weight: 750;
+    border: 1px solid rgba(17, 167, 162, 0.24);
+    background: rgba(17, 167, 162, 0.08);
+    color: #08746f;
+    font-weight: 800;
     transition: background 0.2s ease, transform 0.2s ease;
   }
 
   .btn-soft:hover {
     transform: translateY(-1px);
-    background: rgba(124, 140, 255, 0.18);
+    background: rgba(17, 167, 162, 0.12);
   }
 
   .field {
     width: 100%;
     border-radius: 12px;
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.045);
-    color: var(--text);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
     outline: none;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   }
 
   .field:focus {
-    border-color: rgba(124, 140, 255, 0.72);
-    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(49, 87, 213, 0.52);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(49, 87, 213, 0.10);
   }
 
   .field::placeholder {
-    color: var(--muted);
+    color: #98a2b3;
   }
 
   .badge {
@@ -182,15 +193,98 @@ a {
     gap: 0.35rem;
     border-radius: 999px;
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text-soft);
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--muted);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1;
     padding: 0.45rem 0.7rem;
   }
 
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(49, 87, 213, 0.16);
+    background: rgba(49, 87, 213, 0.07);
+    color: var(--brand-strong);
+    font-size: 0.72rem;
+    font-weight: 850;
+    line-height: 1;
+    padding: 0.52rem 0.76rem;
+    text-transform: uppercase;
+  }
+
+  .premium-text {
+    background: linear-gradient(90deg, #173b9c 0%, #3157d5 48%, #11a7a2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .commerce-surface {
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.82)),
+      rgba(255, 255, 255, 0.78);
+    box-shadow: 0 28px 80px rgba(16, 24, 40, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(22px);
+  }
+
+  .dark-console {
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+      #101828;
+    color: #ffffff;
+    box-shadow: 0 32px 80px rgba(16, 24, 40, 0.22);
+  }
+
+  .fine-grid {
+    background-image:
+      linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .soft-divider {
+    border-color: var(--line);
+  }
+
   .muted {
     color: var(--muted);
+  }
+
+  .page-shell .text-white {
+    color: #0f172a;
+  }
+
+  .page-shell [class*="text-white/"] {
+    color: #64748b;
+  }
+
+  .page-shell [class*="border-white/"] {
+    border-color: rgba(15, 23, 42, 0.10);
+  }
+
+  .dark-console .text-white,
+  .dark-console.text-white {
+    color: #ffffff;
+  }
+
+  .dark-console [class*="text-white/"] {
+    color: rgba(255, 255, 255, 0.62);
+  }
+
+  .dark-console [class*="border-white/"] {
+    border-color: rgba(255, 255, 255, 0.10);
+  }
+
+  .page-shell [class*="bg-slate-950"],
+  .page-shell [class*="bg-slate-950"] .text-white,
+  .page-shell [class*="bg-black"] .text-white,
+  .page-shell [class*="bg-[#"] .text-white {
+    color: #ffffff;
   }
 }

@@ -1,6 +1,8 @@
+import { LOCAL_PAYMENT_CALLBACK_SECRET, loginAccount, paymentCallbackSignature } from './check_helpers.mjs';
+
 const API = 'http://127.0.0.1:8088/api';
 const ADMIN_TOKEN = 'demo-admin-token';
-const CALLBACK_SECRET = 'demo-callback-sign';
+const CALLBACK_SECRET = LOCAL_PAYMENT_CALLBACK_SECRET;
 const headers = { 'X-Admin-Token': ADMIN_TOKEN };
 
 async function request(path, options = {}) {
@@ -39,7 +41,7 @@ async function expectFailure(path, options = {}, expectedText = '') {
   return body;
 }
 
-const contact = `wechat-payment-hardening-${Date.now()}`;
+const contact = `payment-hardening-${Date.now()}@example.com`;
 
 const lead = await request('/public/leads', {
   method: 'POST',
@@ -105,13 +107,20 @@ if (payment.orderId !== order.id || payment.channel !== 'WECHAT' || payment.paym
   throw new Error('payment normalization failed');
 }
 
+const badAmountTransactionNo = `WX-BAD-AMOUNT-${Date.now()}`;
+const badAmountValue = 'not-a-number';
 await expectFailure('/public/payments/callback', {
   method: 'POST',
   body: JSON.stringify({
     paymentId: payment.id,
-    transactionNo: `WX-BAD-AMOUNT-${Date.now()}`,
-    amount: 'not-a-number',
-    signature: CALLBACK_SECRET
+    transactionNo: badAmountTransactionNo,
+    amount: badAmountValue,
+    signature: paymentCallbackSignature({
+      paymentId: payment.id,
+      transactionNo: badAmountTransactionNo,
+      amount: badAmountValue,
+      secret: CALLBACK_SECRET
+    })
   })
 }, '金额格式');
 
@@ -126,13 +135,7 @@ await expectFailure('/admin/refunds', {
   })
 }, '退款金额');
 
-const portal = await request('/public/accounts/login', {
-  method: 'POST',
-  body: JSON.stringify({
-    contact,
-    displayName: '支付硬化验证同学'
-  })
-});
+const portal = await loginAccount({ contact, displayName: '支付硬化验证同学' });
 
 const ticket = await request(`/public/orders/${order.id}/tickets`, {
   method: 'POST',

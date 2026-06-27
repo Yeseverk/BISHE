@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, extname, join, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +28,7 @@ function assert(condition, message) {
 }
 
 const files = Object.fromEntries(
-  walk(srcRoot).map((file) => [file.replace(srcRoot + '\\', '').replaceAll('\\', '/'), readFileSync(file, 'utf8')]),
+  walk(srcRoot).map((file) => [relative(srcRoot, file).replaceAll('\\', '/'), readFileSync(file, 'utf8')]),
 );
 
 const allSource = Object.values(files).join('\n');
@@ -42,12 +42,14 @@ const paymentPage = files['pages/PaymentPage.tsx'];
 const accountPage = files['pages/AccountPage.tsx'];
 const configPage = files['pages/ConfigPage.tsx'];
 const homePage = files['pages/HomePage.tsx'];
+const caseDetailPage = files['pages/CaseDetailPage.tsx'];
 const header = files['components/layout/Header.tsx'];
 const systemStatus = files['components/layout/SystemStatus.tsx'];
 const conversionDock = files['components/layout/ConversionDock.tsx'];
 const serveFrontend = read('tools/serve_frontend.mjs');
 const startServices = read('tools/start_services.mjs');
 const runBackend = read('tools/run_backend.cmd');
+const runBackendNode = read('tools/run_backend.mjs');
 const packageJson = read('web-client/package.json');
 const productionEnv = read('web-client/.env.production');
 const verifyFrontend = read('tools/verify_frontend_server.mjs');
@@ -99,6 +101,11 @@ assert(paymentPage.includes('createPayment'), 'payment page should create backen
 assert(!paymentPage.includes('setPaid(true)'), 'payment page must not fake local paid success');
 assert(accountPage.includes('codeCooldown'), 'account login should protect send-code with cooldown');
 assert(accountPage.includes('refreshPortal'), 'account page should support portal refresh');
+assert(accountPage.includes('Account Portal'), 'account page should render the redesigned account portal');
+assert(accountPage.includes('登录用户中心'), 'account page should use a concise login heading');
+assert(!accountPage.includes('accountProofs'), 'account login should not keep the cluttered proof-card layout');
+assert(!accountPage.includes('loginSteps'), 'account login should not keep the cluttered step-card layout');
+assert(!accountPage.includes('text-white'), 'account page should not retain the old dark login styling');
 assert(services.includes('fetchPublicHealth'), 'services should expose public health endpoint');
 assert(services.includes('fetchLeadOptions'), 'services should expose public lead options endpoint');
 assert(header.includes('SystemStatus'), 'header should show backend service status');
@@ -110,6 +117,17 @@ assert(services.includes('fetchServicePackages'), 'services should expose public
 assert(services.includes('fetchSchoolRequirements'), 'services should expose public school requirements endpoint');
 assert(homePage.includes('PackageBoard'), 'home page should render service package board');
 assert(homePage.includes('Backend Live'), 'home package board should expose backend data source');
+assert(homePage.includes('HK Command Center'), 'home page should present a light SaaS command-center hero');
+assert(homePage.includes('Project Concierge'), 'home page should include a concierge-style commercial proof panel');
+assert(allSource.includes('bg-[#f8fafc]') || allSource.includes('bg-[var(--page-bg)]'), 'frontend should use a light SaaS page background');
+assert(api.includes("'/api'"), 'api layer should keep same-origin API default');
+for (const imageAsset of ['hk-hero-workspace.png', 'hk-advisor-workflow.png', 'hk-deliverables-package.png']) {
+  assert(existsSync(join(clientRoot, 'public', 'images', imageAsset)), `generated frontend image missing: ${imageAsset}`);
+}
+assert(homePage.includes('hk-hero-workspace.png'), 'home hero should use generated workspace image');
+assert(homePage.includes('hk-advisor-workflow.png'), 'home service board should use generated advisor workflow image');
+assert(homePage.includes('hk-deliverables-package.png'), 'home advisor panel should use generated deliverables image');
+assert(caseDetailPage.includes('hk-deliverables-package.png'), 'project detail should use generated deliverables image');
 assert(app.includes('ConversionDock'), 'app should mount commercial conversion dock');
 assert(conversionDock.includes('dock_custom'), 'conversion dock should track custom CTA');
 assert(conversionDock.includes('dock_cart'), 'conversion dock should track cart CTA');
@@ -123,7 +141,10 @@ assert(packageJson.includes('"smoke": "node ../tools/smoke_check.mjs"'), 'npm sc
 assert(productionEnv.includes('VITE_API_BASE=/api'), 'production build should default to same-origin /api');
 assert(!productionEnv.includes('api.hangkai.com'), 'production env must not hard-code unreachable API origin');
 assert(startServices.includes('5301'), 'start_services should use static preview port 5301');
+assert(startServices.includes('run_backend.mjs'), 'start_services should use the cross-platform backend runner');
 assert(runBackend.includes('RedissonAutoConfigurationV2'), 'backend local runner should exclude Redisson auto config when Redis is off');
+assert(runBackendNode.includes('RedissonAutoConfigurationV2'), 'cross-platform backend runner should exclude Redisson auto config when Redis is off');
+assert(runBackendNode.includes("process.platform === 'win32' ? 'mvn.cmd' : 'mvn'"), 'cross-platform backend runner should pick the platform Maven command');
 assert(!runBackend.includes('backend.log'), 'backend runner should not redirect to backend.log internally');
 assert(verifyFrontend.includes('http://127.0.0.1:5301'), 'frontend verifier should target current preview port');
 assert(verifyFrontend.includes('id="root"'), 'frontend verifier should check React root');

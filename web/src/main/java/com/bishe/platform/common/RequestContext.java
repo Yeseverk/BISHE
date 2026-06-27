@@ -1,6 +1,6 @@
 package com.bishe.platform.common;
 
-import java.util.UUID;
+import java.security.SecureRandom;
 
 /**
  * 请求上下文，用于传递当前请求的用户信息和请求ID
@@ -8,6 +8,8 @@ import java.util.UUID;
 public class RequestContext {
     private static final int MAX_REQUEST_ID_LENGTH = 64;
     private static final String SAFE_REQUEST_ID = "^[A-Za-z0-9._-]{1,64}$";
+    private static final String REQUEST_ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    private static final SecureRandom RANDOM = new SecureRandom();
     private static final ThreadLocal<String> requestId = new ThreadLocal<>();
     private static final ThreadLocal<String> currentAdminId = new ThreadLocal<>();
     private static final ThreadLocal<String> currentStudentId = new ThreadLocal<>();
@@ -93,6 +95,10 @@ public class RequestContext {
     }
 
     private static String newRequestId() {
-        return UUID.randomUUID().toString().replace("-", "");
+        StringBuilder builder = new StringBuilder("REQ-");
+        for (int index = 0; index < 12; index += 1) {
+            builder.append(REQUEST_ID_ALPHABET.charAt(RANDOM.nextInt(REQUEST_ID_ALPHABET.length())));
+        }
+        return builder.toString();
     }
 }

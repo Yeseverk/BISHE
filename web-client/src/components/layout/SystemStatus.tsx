@@ -32,11 +32,11 @@ export default function SystemStatus() {
       className={`hidden h-10 items-center gap-2 rounded-xl border px-3 text-sm transition xl:flex ${
         online
           ? 'border-[var(--success)]/25 bg-[var(--success)]/10 text-[var(--success)]'
-          : 'border-white/10 bg-white/[0.04] text-white/46'
+          : 'border-slate-200 bg-white text-slate-500 shadow-sm'
       }`}
       title={status === 'offline' ? '服务状态暂未确认，提交需求或查询订单时会给出明确反馈' : label}
     >
-      <span className={`h-2 w-2 rounded-full ${online ? 'bg-[var(--success)]' : 'bg-white/30'}`} />
+      <span className={`h-2 w-2 rounded-full ${online ? 'bg-[var(--success)]' : 'bg-slate-300'}`} />
       {label}
     </div>
   );

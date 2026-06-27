@@ -1,5 +1,5 @@
-import { execFile } from 'node:child_process';
-import { appendFileSync, writeSync } from 'node:fs';
+import { execFile, spawn } from 'node:child_process';
+import { appendFileSync, openSync, writeSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { createConnection } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
@@ -26,16 +26,22 @@ function isPortOpen(port) {
   });
 }
 
-async function pidForPort(port) {
-  const { stdout } = await execFileAsync('netstat.exe', ['-ano'], { windowsHide: true });
-  const line = stdout
-    .split(/\r?\n/)
-    .find((item) => item.includes(`:${port}`) && item.toUpperCase().includes('LISTENING'));
-  if (!line) {
-    return null;
+async function pidsForPort(port) {
+  if (process.platform === 'win32') {
+    const { stdout } = await execFileAsync('netstat.exe', ['-ano'], { windowsHide: true });
+    return [...new Set(stdout
+      .split(/\r?\n/)
+      .filter((item) => item.includes(`:${port}`) && item.toUpperCase().includes('LISTENING'))
+      .map((line) => line.trim().split(/\s+/).at(-1))
+      .filter(Boolean))];
   }
-  const parts = line.trim().split(/\s+/);
-  return parts[parts.length - 1] || null;
+
+  try {
+    const { stdout } = await execFileAsync('lsof', ['-ti', `tcp:${port}`], { windowsHide: true });
+    return [...new Set(stdout.split(/\s+/).map((item) => item.trim()).filter(Boolean))];
+  } catch {
+    return [];
+  }
 }
 
 async function health() {
@@ -61,27 +67,62 @@ function writeJson(payload, stream = process.stdout) {
   writeSync(stream === process.stderr ? 2 : 1, `${JSON.stringify(payload, null, 2)}\n`);
 }
 
-const pid = await pidForPort(8088);
-if (pid) {
-  await execFileAsync('taskkill.exe', ['/PID', pid, '/F'], { windowsHide: true });
+async function stopPids(pids) {
+  if (!pids.length) {
+    return;
+  }
+
+  if (process.platform === 'win32') {
+    for (const pid of pids) {
+      await execFileAsync('taskkill.exe', ['/PID', pid, '/F'], { windowsHide: true });
+    }
+    return;
+  }
+
+  for (const pid of pids) {
+    try {
+      process.kill(Number(pid), 'SIGTERM');
+    } catch {
+      // The process may already be gone by the time we send the signal.
+    }
+  }
+
   for (let attempt = 0; attempt < 15; attempt += 1) {
     if (!await isPortOpen(8088)) {
-      break;
+      return;
     }
     await new Promise((resolveWait) => setTimeout(resolveWait, 1000));
   }
+
+  for (const pid of pids) {
+    try {
+      process.kill(Number(pid), 'SIGKILL');
+    } catch {
+      // Ignore already-exited processes.
+    }
+  }
 }
 
+function startBackend() {
+  const logPath = join(root, 'backend-restart.log');
+  const stdout = openSync(logPath, 'a');
+  const stderr = openSync(logPath, 'a');
+  const child = spawn(process.execPath, [join(root, 'tools', 'run_backend.mjs')], {
+    cwd: root,
+    detached: true,
+    stdio: ['ignore', stdout, stderr],
+    windowsHide: true
+  });
+  child.unref();
+  return child.pid;
+}
+
+const pids = await pidsForPort(8088);
+await stopPids(pids);
+
 const restartLogPath = join(root, 'backend-restart.log');
-appendFileSync(restartLogPath, `\n[${new Date().toISOString()}] restarting backend killedPid=${pid || ''}\n`, 'utf8');
-await execFileAsync('powershell.exe', [
-  '-NoProfile',
-  '-ExecutionPolicy',
-  'Bypass',
-  '-File',
-  join(root, 'tools', 'start_backend.ps1'),
-  join(root, 'tools', 'run_backend.cmd')
-], { windowsHide: true });
+appendFileSync(restartLogPath, `\n[${new Date().toISOString()}] restarting backend killedPids=${pids.join(',')}\n`, 'utf8');
+const startedPid = startBackend();
 
 let result = null;
 for (let attempt = 0; attempt < 90; attempt += 1) {
@@ -89,7 +130,8 @@ for (let attempt = 0; attempt < 90; attempt += 1) {
   if (healthCheck.ok) {
     result = {
       ok: true,
-      killedPid: pid,
+      killedPids: pids,
+      startedPid,
       backend: backendUrl,
       health: healthCheck.body.data,
       attempts: attempt + 1
@@ -103,7 +145,12 @@ for (let attempt = 0; attempt < 90; attempt += 1) {
 }
 
 if (!result) {
-  result = { ok: false, killedPid: pid, message: 'backend health did not become UP within 90s' };
+  result = {
+    ok: false,
+    killedPids: pids,
+    startedPid,
+    message: 'backend health did not become UP within 90s'
+  };
 }
 
 writeJson(result, result.ok ? process.stdout : process.stderr);

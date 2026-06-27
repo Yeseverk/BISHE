@@ -1,3 +1,5 @@
+import { loginAccount } from './check_helpers.mjs';
+
 const API = 'http://127.0.0.1:8088/api';
 const ADMIN = { 'X-Admin-Token': 'demo-admin-token' };
 
@@ -16,7 +18,7 @@ async function request(path, options = {}) {
   return body.data;
 }
 
-const contact = `student-${Date.now()}`;
+const contact = `student-${Date.now()}@example.com`;
 
 const lead = await request('/public/leads', {
   method: 'POST',
@@ -73,13 +75,7 @@ await request('/admin/deliverables', {
   })
 });
 
-const portal = await request('/public/accounts/login', {
-  method: 'POST',
-  body: JSON.stringify({
-    contact,
-    displayName: '账户验证同学'
-  })
-});
+const portal = await loginAccount({ contact, displayName: '账户验证同学' });
 
 await request(`/public/orders/${order.id}/tickets`, {
   method: 'POST',
@@ -92,7 +88,9 @@ await request(`/public/orders/${order.id}/tickets`, {
   })
 });
 
-const refreshed = await request(`/public/accounts/me/${portal.account.token}`);
+const refreshed = await request('/public/accounts/me', {
+  headers: { 'X-Student-Token': portal.account.token }
+});
 
 if (refreshed.stats.leads < 1 || refreshed.stats.orders < 1 || refreshed.stats.paidPayments < 1 || refreshed.stats.files < 1 || refreshed.stats.tickets < 1) {
   throw new Error('account portal did not aggregate expected student assets');

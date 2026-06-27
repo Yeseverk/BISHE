@@ -26,7 +26,7 @@ function Fallback() {
 
 export default function App() {
   return (
-    <div className="page-shell flex min-h-screen flex-col">
+    <div className="page-shell flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--ink)]">
       <ScrollToTop />
       <TrafficTracker />
       <Header />

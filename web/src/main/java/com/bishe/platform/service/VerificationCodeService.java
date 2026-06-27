@@ -80,6 +80,21 @@ public class VerificationCodeService {
         return true;
     }
 
+    public String debugCode(String contact) {
+        if (!"log".equalsIgnoreCase(sender.getType())) {
+            return "";
+        }
+        if (redissonClient != null) {
+            String storedCode = redissonClient.<String>getBucket(codeKey(contact)).get();
+            return storedCode == null ? "" : storedCode;
+        }
+        CodeEntry entry = codeStore.get(contact);
+        if (entry == null || LocalDateTime.now().isAfter(entry.expiry)) {
+            return "";
+        }
+        return entry.code;
+    }
+
     /**
      * 验证验证码
      * @param contact 联系方式

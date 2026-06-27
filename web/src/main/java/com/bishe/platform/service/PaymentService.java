@@ -53,6 +53,10 @@ public class PaymentService {
         String channel = normalizeChannel(payment.getChannel());
         String clientRequestId = cleanText(payment.getClientRequestId(), 80);
         BigDecimal amount = cleanAmount(payment.getAmount());
+        Payment existingPayment = existingPayment(clientRequestId);
+        if (existingPayment != null) {
+            return validateIdempotentPayment(existingPayment, orderId, amount, paymentType, channel, clientRequestId);
+        }
         if (order.getUnpaidAmount() == null || order.getUnpaidAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new com.bishe.platform.common.BadRequestException("订单已无待支付金额");
         }
@@ -82,35 +86,45 @@ public class PaymentService {
         } catch (Exception e) {
             // 可能是唯一键冲突，重新读取已存在的支付单
             if (!clientRequestId.isBlank()) {
-                Payment existing = store.readPayments().stream()
-                        .filter(p -> clientRequestId.equals(p.getClientRequestId()))
-                        .findFirst()
-                        .orElse(null);
+                Payment existing = existingPayment(clientRequestId);
                 if (existing != null) {
-                    // 幂等性校验：确保关键参数一致
-                    if (!orderId.equals(existing.getOrderId())) {
-                        throw new com.bishe.platform.common.BadRequestException(
-                            "幂等键 " + clientRequestId + " 已被订单 " + existing.getOrderId() + " 使用，不能复用到订单 " + orderId);
-                    }
-                    if (existing.getAmount() != null && amount.compareTo(existing.getAmount()) != 0) {
-                        throw new com.bishe.platform.common.BadRequestException(
-                            "幂等键 " + clientRequestId + " 已存在，但金额不一致（已有：" + existing.getAmount() + "，当前：" + amount + "）");
-                    }
-                    if (existing.getPaymentType() != null && !paymentType.equals(existing.getPaymentType())) {
-                        throw new com.bishe.platform.common.BadRequestException(
-                            "幂等键 " + clientRequestId + " 已存在，但支付类型不一致（已有：" + existing.getPaymentType() + "，当前：" + paymentType + "）");
-                    }
-                    if (existing.getChannel() != null && !channel.equals(existing.getChannel())) {
-                        throw new com.bishe.platform.common.BadRequestException(
-                            "幂等键 " + clientRequestId + " 已存在，但支付渠道不一致（已有：" + existing.getChannel() + "，当前：" + channel + "）");
-                    }
-                    // 参数一致，正常返回已有支付单
-                    auditService.log("system", "CREATE_PAYMENT_IDEMPOTENT", "payment", existing.getId(), "幂等键已存在且参数一致，返回已有支付单");
-                    return existing;
+                    return validateIdempotentPayment(existing, orderId, amount, paymentType, channel, clientRequestId);
                 }
             }
             throw e;
         }
+    }
+
+    private Payment existingPayment(String clientRequestId) {
+        if (clientRequestId == null || clientRequestId.isBlank()) {
+            return null;
+        }
+        return store.readPayments().stream()
+                .filter(payment -> clientRequestId.equals(payment.getClientRequestId()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private Payment validateIdempotentPayment(Payment existing, String orderId, BigDecimal amount,
+                                              String paymentType, String channel, String clientRequestId) {
+        if (!orderId.equals(existing.getOrderId())) {
+            throw new com.bishe.platform.common.BadRequestException(
+                    "幂等键 " + clientRequestId + " 已被订单 " + existing.getOrderId() + " 使用，不能复用到订单 " + orderId);
+        }
+        if (existing.getAmount() != null && amount.compareTo(existing.getAmount()) != 0) {
+            throw new com.bishe.platform.common.BadRequestException(
+                    "幂等键 " + clientRequestId + " 已存在，但金额不一致（已有：" + existing.getAmount() + "，当前：" + amount + "）");
+        }
+        if (existing.getPaymentType() != null && !paymentType.equals(existing.getPaymentType())) {
+            throw new com.bishe.platform.common.BadRequestException(
+                    "幂等键 " + clientRequestId + " 已存在，但支付类型不一致（已有：" + existing.getPaymentType() + "，当前：" + paymentType + "）");
+        }
+        if (existing.getChannel() != null && !channel.equals(existing.getChannel())) {
+            throw new com.bishe.platform.common.BadRequestException(
+                    "幂等键 " + clientRequestId + " 已存在，但支付渠道不一致（已有：" + existing.getChannel() + "，当前：" + channel + "）");
+        }
+        auditService.log("system", "CREATE_PAYMENT_IDEMPOTENT", "payment", existing.getId(), "幂等键已存在且参数一致，返回已有支付单");
+        return existing;
     }
 
     public Payment simulatePaid(String paymentId) {
@@ -322,6 +336,9 @@ public class PaymentService {
     }
 
     private String calculateHmacSha256(String secret, String data) {
+        if (secret == null || secret.isBlank()) {
+            throw new com.bishe.platform.common.BadRequestException("支付回调密钥未配置");
+        }
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             SecretKeySpec keySpec = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");

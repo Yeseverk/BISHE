@@ -1,3 +1,5 @@
+import { loginAccount } from './check_helpers.mjs';
+
 const API = 'http://127.0.0.1:8088/api';
 const ADMIN = { 'X-Admin-Token': 'demo-admin-token' };
 
@@ -37,6 +39,7 @@ async function expectFailure(path, options = {}, expectedText = '') {
   return body;
 }
 
+const contact = `order-hardening-${Date.now()}@example.com`;
 const lead = await request('/public/leads', {
   method: 'POST',
   body: JSON.stringify({
@@ -48,7 +51,7 @@ const lead = await request('/public/leads', {
     deadline: '30天内',
     budgetIntent: '标准预算',
     schoolRequirement: '验证订单中心公开查询和收款边界。',
-    contact: 'wechat-order-hardening'
+    contact
   })
 });
 
@@ -64,7 +67,12 @@ const order = await request('/admin/orders', {
   body: JSON.stringify({ leadId: lead.id, quoteId: quote.id })
 });
 
-const queriedBySpacedId = await request(`/public/orders/${encodeURIComponent(`  ${order.id}  `)}`);
+const portal = await loginAccount({ contact, displayName: '订单硬化验证同学' });
+const studentHeaders = { 'X-Student-Token': portal.account.token };
+
+const queriedBySpacedId = await request(`/public/orders/${encodeURIComponent(`  ${order.id}  `)}`, {
+  headers: studentHeaders
+});
 if (queriedBySpacedId.id !== order.id) {
   throw new Error('public order query did not trim order id');
 }
@@ -85,7 +93,9 @@ await request(`/admin/payments/${fullPayment.id}/simulate-paid`, {
   headers: ADMIN
 });
 
-const paidOrder = await request(`/public/orders/${order.id}`);
+const paidOrder = await request(`/public/orders/${order.id}`, {
+  headers: studentHeaders
+});
 if (Number(paidOrder.unpaidAmount) !== 0) {
   throw new Error(`full payment did not clear unpaid amount: ${paidOrder.unpaidAmount}`);
 }

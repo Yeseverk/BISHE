@@ -100,6 +100,25 @@ class PaymentCallbackConcurrencyTest {
         verify(orderService, never()).updatePayment(anyString(), any());
     }
 
+    @Test
+    void missingCallbackSecretIsRejectedAsBadRequest() {
+        PaymentService serviceWithoutSecret = new PaymentService(
+                store,
+                orderService,
+                mock(AuditService.class),
+                new AppProperties(),
+                mockPassthroughLockService()
+        );
+
+        assertThrows(BadRequestException.class,
+                () -> serviceWithoutSecret.handleCallback(Map.of(
+                        "paymentId", "PAY-EMPTY-SECRET",
+                        "transactionNo", "TXN-EMPTY-SECRET",
+                        "amount", "1000.00",
+                        "signature", "anything"
+                )));
+    }
+
     private Payment payment(String id, PaymentStatus status, String transactionNo, long version) {
         Payment payment = new Payment();
         payment.setId(id);
@@ -118,6 +137,15 @@ class PaymentCallbackConcurrencyTest {
                 "amount", amount,
                 "signature", hmac(paymentId + transactionNo + amount)
         );
+    }
+
+    private DistributedLockService mockPassthroughLockService() {
+        DistributedLockService lockService = mock(DistributedLockService.class);
+        when(lockService.withLock(anyString(), any())).thenAnswer(invocation -> {
+            Supplier<?> supplier = invocation.getArgument(1);
+            return supplier.get();
+        });
+        return lockService;
     }
 
     private String hmac(String data) {

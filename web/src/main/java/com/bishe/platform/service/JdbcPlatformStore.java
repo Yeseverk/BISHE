@@ -25,7 +25,7 @@ import com.bishe.platform.model.ServicePackage;
 import com.bishe.platform.model.StylePreset;
 import com.bishe.platform.model.StudentAccount;
 import com.bishe.platform.model.TrafficEvent;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
@@ -48,7 +48,7 @@ import java.util.function.Supplier;
 
 @Component
 @Primary
-@ConditionalOnExpression("'${app.persistence-mode:json}'.equalsIgnoreCase('jdbc') || '${app.persistence-mode:json}'.equalsIgnoreCase('mysql')")
+@ConditionalOnProperty(prefix = "app", name = "persistence-mode", havingValue = "jdbc")
 public class JdbcPlatformStore implements PlatformStore {
     private final AppProperties properties;
     private final DataSource dataSource;
@@ -289,24 +289,35 @@ public class JdbcPlatformStore implements PlatformStore {
                         )
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON DUPLICATE KEY UPDATE
-                          title = IF(VALUES(version) >= version, VALUES(title), title),
-                          summary = IF(VALUES(version) >= version, VALUES(summary), summary),
-                          project_type = IF(VALUES(version) >= version, VALUES(project_type), project_type),
-                          visual_style = IF(VALUES(version) >= version, VALUES(visual_style), visual_style),
-                          tech_stack = IF(VALUES(version) >= version, VALUES(tech_stack), tech_stack),
-                          deadline = IF(VALUES(version) >= version, VALUES(deadline), deadline),
-                          budget_intent = IF(VALUES(version) >= version, VALUES(budget_intent), budget_intent),
-                          school_requirement = IF(VALUES(version) >= version, VALUES(school_requirement), school_requirement),
-                          contact_hash = IF(VALUES(version) >= version, VALUES(contact_hash), contact_hash),
-                          contact_masked = IF(VALUES(version) >= version, VALUES(contact_masked), contact_masked),
-                          contact_encrypted = IF(VALUES(version) >= version, VALUES(contact_encrypted), contact_encrypted),
-                          complexity = IF(VALUES(version) >= version, VALUES(complexity), complexity),
-                          quality_score = IF(VALUES(version) >= version, VALUES(quality_score), quality_score),
-                          quality_level = IF(VALUES(version) >= version, VALUES(quality_level), quality_level),
-                          status = IF(VALUES(version) >= version, VALUES(status), status),
-                          owner_admin_id = IF(VALUES(version) >= version, VALUES(owner_admin_id), owner_admin_id),
-                          updated_at = IF(VALUES(version) >= version, VALUES(updated_at), updated_at),
-                          version = IF(VALUES(version) >= version, VALUES(version), version)
+                          version = CASE WHEN NOT (
+                            title <=> VALUES(title) AND summary <=> VALUES(summary)
+                            AND project_type <=> VALUES(project_type) AND visual_style <=> VALUES(visual_style)
+                            AND tech_stack <=> VALUES(tech_stack) AND deadline <=> VALUES(deadline)
+                            AND budget_intent <=> VALUES(budget_intent) AND school_requirement <=> VALUES(school_requirement)
+                            AND contact_hash <=> VALUES(contact_hash) AND contact_encrypted <=> VALUES(contact_encrypted)
+                            AND complexity <=> VALUES(complexity) AND quality_score <=> VALUES(quality_score)
+                            AND quality_level <=> VALUES(quality_level) AND status <=> VALUES(status)
+                            AND owner_admin_id <=> VALUES(owner_admin_id)
+                          ) AND (@bishe_version_allowed := VALUES(version) >= version)
+                          THEN GREATEST(version + 1, VALUES(version))
+                          ELSE version + 0 * (@bishe_version_allowed := VALUES(version) >= version) END,
+                          title = IF(@bishe_version_allowed, VALUES(title), title),
+                          summary = IF(@bishe_version_allowed, VALUES(summary), summary),
+                          project_type = IF(@bishe_version_allowed, VALUES(project_type), project_type),
+                          visual_style = IF(@bishe_version_allowed, VALUES(visual_style), visual_style),
+                          tech_stack = IF(@bishe_version_allowed, VALUES(tech_stack), tech_stack),
+                          deadline = IF(@bishe_version_allowed, VALUES(deadline), deadline),
+                          budget_intent = IF(@bishe_version_allowed, VALUES(budget_intent), budget_intent),
+                          school_requirement = IF(@bishe_version_allowed, VALUES(school_requirement), school_requirement),
+                          contact_hash = IF(@bishe_version_allowed, VALUES(contact_hash), contact_hash),
+                          contact_masked = IF(@bishe_version_allowed, VALUES(contact_masked), contact_masked),
+                          contact_encrypted = IF(@bishe_version_allowed, VALUES(contact_encrypted), contact_encrypted),
+                          complexity = IF(@bishe_version_allowed, VALUES(complexity), complexity),
+                          quality_score = IF(@bishe_version_allowed, VALUES(quality_score), quality_score),
+                          quality_level = IF(@bishe_version_allowed, VALUES(quality_level), quality_level),
+                          status = IF(@bishe_version_allowed, VALUES(status), status),
+                          owner_admin_id = IF(@bishe_version_allowed, VALUES(owner_admin_id), owner_admin_id),
+                          updated_at = IF(@bishe_version_allowed, VALUES(updated_at), updated_at)
                         """;
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setString(1, lead.getId());
@@ -328,7 +339,7 @@ public class JdbcPlatformStore implements PlatformStore {
                     statement.setString(17, adminIdOrNull(lead.getOwner()));
                     statement.setTimestamp(18, timestamp(defaultTime(lead.getCreatedAt())));
                     statement.setTimestamp(19, timestamp(defaultTime(lead.getUpdatedAt())));
-                    statement.setLong(20, Math.max(0L, lead.getVersion()));
+                    statement.setLong(20, Math.max(1L, lead.getVersion()));
                     statement.executeUpdate();
                 }
                 replaceLeadItems(connection, "lead_modules", "module_name", lead.getId(), safeList(lead.getModules()));
@@ -391,20 +402,29 @@ public class JdbcPlatformStore implements PlatformStore {
                         )
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0.00, ?, ?, ?, ?, ?, ?)
                         ON DUPLICATE KEY UPDATE
-                          lead_id = IF(VALUES(version) >= version, VALUES(lead_id), lead_id),
-                          package_type = IF(VALUES(version) >= version, VALUES(package_type), package_type),
-                          base_amount = IF(VALUES(version) >= version, VALUES(base_amount), base_amount),
-                          module_amount = IF(VALUES(version) >= version, VALUES(module_amount), module_amount),
-                          style_amount = IF(VALUES(version) >= version, VALUES(style_amount), style_amount),
-                          material_amount = IF(VALUES(version) >= version, VALUES(material_amount), material_amount),
-                          urgent_amount = IF(VALUES(version) >= version, VALUES(urgent_amount), urgent_amount),
-                          discount_amount = IF(VALUES(version) >= version, VALUES(discount_amount), discount_amount),
-                          total_amount = IF(VALUES(version) >= version, VALUES(total_amount), total_amount),
-                          deposit_amount = IF(VALUES(version) >= version, VALUES(deposit_amount), deposit_amount),
-                          final_amount = IF(VALUES(version) >= version, VALUES(final_amount), final_amount),
-                          status = IF(VALUES(version) >= version, VALUES(status), status),
-                          updated_at = IF(VALUES(version) >= version, NOW(), updated_at),
-                          version = IF(VALUES(version) >= version, VALUES(version), version)
+                          version = CASE WHEN NOT (
+                            lead_id <=> VALUES(lead_id) AND package_type <=> VALUES(package_type)
+                            AND base_amount <=> VALUES(base_amount) AND module_amount <=> VALUES(module_amount)
+                            AND style_amount <=> VALUES(style_amount) AND material_amount <=> VALUES(material_amount)
+                            AND urgent_amount <=> VALUES(urgent_amount) AND discount_amount <=> VALUES(discount_amount)
+                            AND total_amount <=> VALUES(total_amount) AND deposit_amount <=> VALUES(deposit_amount)
+                            AND final_amount <=> VALUES(final_amount) AND status <=> VALUES(status)
+                          ) AND (@bishe_version_allowed := VALUES(version) >= version)
+                          THEN GREATEST(version + 1, VALUES(version))
+                          ELSE version + 0 * (@bishe_version_allowed := VALUES(version) >= version) END,
+                          lead_id = IF(@bishe_version_allowed, VALUES(lead_id), lead_id),
+                          package_type = IF(@bishe_version_allowed, VALUES(package_type), package_type),
+                          base_amount = IF(@bishe_version_allowed, VALUES(base_amount), base_amount),
+                          module_amount = IF(@bishe_version_allowed, VALUES(module_amount), module_amount),
+                          style_amount = IF(@bishe_version_allowed, VALUES(style_amount), style_amount),
+                          material_amount = IF(@bishe_version_allowed, VALUES(material_amount), material_amount),
+                          urgent_amount = IF(@bishe_version_allowed, VALUES(urgent_amount), urgent_amount),
+                          discount_amount = IF(@bishe_version_allowed, VALUES(discount_amount), discount_amount),
+                          total_amount = IF(@bishe_version_allowed, VALUES(total_amount), total_amount),
+                          deposit_amount = IF(@bishe_version_allowed, VALUES(deposit_amount), deposit_amount),
+                          final_amount = IF(@bishe_version_allowed, VALUES(final_amount), final_amount),
+                          status = IF(@bishe_version_allowed, VALUES(status), status),
+                          updated_at = IF(@bishe_version_allowed, NOW(), updated_at)
                         """;
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setString(1, quote.getId());
@@ -420,7 +440,7 @@ public class JdbcPlatformStore implements PlatformStore {
                     statement.setBigDecimal(11, money(quote.getFinalAmount()));
                     statement.setString(12, defaultText(quote.getStatus(), "ACTIVE"));
                     statement.setTimestamp(13, timestamp(defaultTime(quote.getCreatedAt())));
-                    statement.setLong(14, Math.max(0L, quote.getVersion()));
+                    statement.setLong(14, Math.max(1L, quote.getVersion()));
                     statement.executeUpdate();
                 }
                 replaceQuoteItems(connection, "quote_scope_items", quote.getId(), safeList(quote.getScopeItems()));
@@ -481,19 +501,29 @@ public class JdbcPlatformStore implements PlatformStore {
                         )
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON DUPLICATE KEY UPDATE
-                          title = IF(VALUES(version) >= version, VALUES(title), title),
-                          customer_contact_hash = IF(VALUES(version) >= version, VALUES(customer_contact_hash), customer_contact_hash),
-                          customer_contact_masked = IF(VALUES(version) >= version, VALUES(customer_contact_masked), customer_contact_masked),
-                          customer_contact_encrypted = IF(VALUES(version) >= version, VALUES(customer_contact_encrypted), customer_contact_encrypted),
-                          total_amount = IF(VALUES(version) >= version, VALUES(total_amount), total_amount),
-                          paid_amount = IF(VALUES(version) >= version, VALUES(paid_amount), paid_amount),
-                          unpaid_amount = IF(VALUES(version) >= version, VALUES(unpaid_amount), unpaid_amount),
-                          status = IF(VALUES(version) >= version, VALUES(status), status),
-                          current_stage = IF(VALUES(version) >= version, VALUES(current_stage), current_stage),
-                          progress_percent = IF(VALUES(version) >= version, VALUES(progress_percent), progress_percent),
-                          delivery_deadline = IF(VALUES(version) >= version, VALUES(delivery_deadline), delivery_deadline),
-                          updated_at = IF(VALUES(version) >= version, VALUES(updated_at), updated_at),
-                          version = IF(VALUES(version) >= version, VALUES(version), version)
+                          version = CASE WHEN NOT (
+                            title <=> VALUES(title) AND customer_contact_hash <=> VALUES(customer_contact_hash)
+                            AND customer_contact_encrypted <=> VALUES(customer_contact_encrypted)
+                            AND total_amount <=> VALUES(total_amount) AND paid_amount <=> VALUES(paid_amount)
+                            AND unpaid_amount <=> VALUES(unpaid_amount) AND status <=> VALUES(status)
+                            AND current_stage <=> VALUES(current_stage)
+                            AND progress_percent <=> VALUES(progress_percent)
+                            AND delivery_deadline <=> VALUES(delivery_deadline)
+                          ) AND (@bishe_version_allowed := VALUES(version) >= version)
+                          THEN GREATEST(version + 1, VALUES(version))
+                          ELSE version + 0 * (@bishe_version_allowed := VALUES(version) >= version) END,
+                          title = IF(@bishe_version_allowed, VALUES(title), title),
+                          customer_contact_hash = IF(@bishe_version_allowed, VALUES(customer_contact_hash), customer_contact_hash),
+                          customer_contact_masked = IF(@bishe_version_allowed, VALUES(customer_contact_masked), customer_contact_masked),
+                          customer_contact_encrypted = IF(@bishe_version_allowed, VALUES(customer_contact_encrypted), customer_contact_encrypted),
+                          total_amount = IF(@bishe_version_allowed, VALUES(total_amount), total_amount),
+                          paid_amount = IF(@bishe_version_allowed, VALUES(paid_amount), paid_amount),
+                          unpaid_amount = IF(@bishe_version_allowed, VALUES(unpaid_amount), unpaid_amount),
+                          status = IF(@bishe_version_allowed, VALUES(status), status),
+                          current_stage = IF(@bishe_version_allowed, VALUES(current_stage), current_stage),
+                          progress_percent = IF(@bishe_version_allowed, VALUES(progress_percent), progress_percent),
+                          delivery_deadline = IF(@bishe_version_allowed, VALUES(delivery_deadline), delivery_deadline),
+                          updated_at = IF(@bishe_version_allowed, VALUES(updated_at), updated_at)
                         """;
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setString(1, order.getId());
@@ -512,7 +542,7 @@ public class JdbcPlatformStore implements PlatformStore {
                     statement.setTimestamp(14, timestamp(order.getDeliveryDeadline()));
                     statement.setTimestamp(15, timestamp(defaultTime(order.getCreatedAt())));
                     statement.setTimestamp(16, timestamp(defaultTime(order.getUpdatedAt())));
-                    statement.setLong(17, Math.max(0L, order.getVersion()));
+                    statement.setLong(17, Math.max(1L, order.getVersion()));
                     statement.executeUpdate();
                 }
                 replaceOrderMilestones(connection, order.getId(), safeList(order.getMilestones()));
@@ -583,15 +613,22 @@ public class JdbcPlatformStore implements PlatformStore {
                         )
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON DUPLICATE KEY UPDATE
-                          order_id = IF(VALUES(version) >= version, VALUES(order_id), order_id),
-                          payment_type = IF(VALUES(version) >= version, VALUES(payment_type), payment_type),
-                          channel = IF(VALUES(version) >= version, VALUES(channel), channel),
-                          amount = IF(VALUES(version) >= version, VALUES(amount), amount),
-                          status = IF(VALUES(version) >= version, VALUES(status), status),
-                          transaction_no = IF(VALUES(version) >= version, VALUES(transaction_no), transaction_no),
-                          callback_payload = IF(VALUES(version) >= version, VALUES(callback_payload), callback_payload),
-                          paid_at = IF(VALUES(version) >= version, VALUES(paid_at), paid_at),
-                          version = IF(VALUES(version) >= version, VALUES(version), version)
+                          version = CASE WHEN NOT (
+                            order_id <=> VALUES(order_id) AND payment_type <=> VALUES(payment_type)
+                            AND channel <=> VALUES(channel) AND amount <=> VALUES(amount)
+                            AND status <=> VALUES(status) AND transaction_no <=> VALUES(transaction_no)
+                            AND callback_payload <=> VALUES(callback_payload) AND paid_at <=> VALUES(paid_at)
+                          ) AND (@bishe_version_allowed := VALUES(version) >= version)
+                          THEN GREATEST(version + 1, VALUES(version))
+                          ELSE version + 0 * (@bishe_version_allowed := VALUES(version) >= version) END,
+                          order_id = IF(@bishe_version_allowed, VALUES(order_id), order_id),
+                          payment_type = IF(@bishe_version_allowed, VALUES(payment_type), payment_type),
+                          channel = IF(@bishe_version_allowed, VALUES(channel), channel),
+                          amount = IF(@bishe_version_allowed, VALUES(amount), amount),
+                          status = IF(@bishe_version_allowed, VALUES(status), status),
+                          transaction_no = IF(@bishe_version_allowed, VALUES(transaction_no), transaction_no),
+                          callback_payload = IF(@bishe_version_allowed, VALUES(callback_payload), callback_payload),
+                          paid_at = IF(@bishe_version_allowed, VALUES(paid_at), paid_at)
                         """;
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setString(1, payment.getId());
@@ -605,7 +642,7 @@ public class JdbcPlatformStore implements PlatformStore {
                     statement.setString(9, payment.getCallbackPayload());
                     statement.setTimestamp(10, timestamp(defaultTime(payment.getCreatedAt())));
                     statement.setTimestamp(11, timestamp(payment.getPaidAt()));
-                    statement.setLong(12, Math.max(0L, payment.getVersion()));
+                    statement.setLong(12, Math.max(1L, payment.getVersion()));
                     statement.executeUpdate();
                 }
             }
@@ -656,16 +693,26 @@ public class JdbcPlatformStore implements PlatformStore {
                         )
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON DUPLICATE KEY UPDATE
-                          payment_id = VALUES(payment_id),
-                          order_id = VALUES(order_id),
-                          request_amount = VALUES(request_amount),
-                          approved_amount = IF(VALUES(version) >= version, VALUES(approved_amount), approved_amount),
-                          reason = IF(VALUES(version) >= version, VALUES(reason), reason),
-                          status = IF(VALUES(version) >= version, VALUES(status), status),
-                          reviewed_by_admin_id = IF(VALUES(version) >= version, VALUES(reviewed_by_admin_id), reviewed_by_admin_id),
-                          reviewed_by_name = IF(VALUES(version) >= version, VALUES(reviewed_by_name), reviewed_by_name),
-                          reviewed_at = IF(VALUES(version) >= version, VALUES(reviewed_at), reviewed_at),
-                          version = IF(VALUES(version) >= version, VALUES(version), version)
+                          version = CASE WHEN NOT (
+                            payment_id <=> VALUES(payment_id) AND order_id <=> VALUES(order_id)
+                            AND request_amount <=> VALUES(request_amount)
+                            AND approved_amount <=> VALUES(approved_amount) AND reason <=> VALUES(reason)
+                            AND status <=> VALUES(status)
+                            AND reviewed_by_admin_id <=> VALUES(reviewed_by_admin_id)
+                            AND reviewed_by_name <=> VALUES(reviewed_by_name)
+                            AND reviewed_at <=> VALUES(reviewed_at)
+                          ) AND (@bishe_version_allowed := VALUES(version) >= version)
+                          THEN GREATEST(version + 1, VALUES(version))
+                          ELSE version + 0 * (@bishe_version_allowed := VALUES(version) >= version) END,
+                          payment_id = IF(@bishe_version_allowed, VALUES(payment_id), payment_id),
+                          order_id = IF(@bishe_version_allowed, VALUES(order_id), order_id),
+                          request_amount = IF(@bishe_version_allowed, VALUES(request_amount), request_amount),
+                          approved_amount = IF(@bishe_version_allowed, VALUES(approved_amount), approved_amount),
+                          reason = IF(@bishe_version_allowed, VALUES(reason), reason),
+                          status = IF(@bishe_version_allowed, VALUES(status), status),
+                          reviewed_by_admin_id = IF(@bishe_version_allowed, VALUES(reviewed_by_admin_id), reviewed_by_admin_id),
+                          reviewed_by_name = IF(@bishe_version_allowed, VALUES(reviewed_by_name), reviewed_by_name),
+                          reviewed_at = IF(@bishe_version_allowed, VALUES(reviewed_at), reviewed_at)
                         """;
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setString(1, refund.getId());
@@ -679,7 +726,7 @@ public class JdbcPlatformStore implements PlatformStore {
                     statement.setString(9, refund.getReviewedBy());
                     statement.setTimestamp(10, timestamp(refund.getReviewedAt()));
                     statement.setTimestamp(11, timestamp(defaultTime(refund.getCreatedAt())));
-                    statement.setLong(12, Math.max(0L, refund.getVersion()));
+                    statement.setLong(12, Math.max(1L, refund.getVersion()));
                     statement.executeUpdate();
                 }
             }
@@ -726,19 +773,29 @@ public class JdbcPlatformStore implements PlatformStore {
                 String sql = """
                         INSERT INTO deliverable_files (
                           id, order_id, file_name, file_type, storage_key, file_url, file_size,
-                          stage, uploaded_by_admin_id, uploaded_by_student_id, created_at
+                          stage, uploaded_by_admin_id, uploaded_by_student_id, created_at, version
                         )
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON DUPLICATE KEY UPDATE
-                          order_id = VALUES(order_id),
-                          file_name = VALUES(file_name),
-                          file_type = VALUES(file_type),
-                          storage_key = VALUES(storage_key),
-                          file_url = VALUES(file_url),
-                          file_size = VALUES(file_size),
-                          stage = VALUES(stage),
-                          uploaded_by_admin_id = VALUES(uploaded_by_admin_id),
-                          uploaded_by_student_id = VALUES(uploaded_by_student_id)
+                          version = CASE WHEN NOT (
+                            order_id <=> VALUES(order_id) AND file_name <=> VALUES(file_name)
+                            AND file_type <=> VALUES(file_type) AND storage_key <=> VALUES(storage_key)
+                            AND file_url <=> VALUES(file_url) AND file_size <=> VALUES(file_size)
+                            AND stage <=> VALUES(stage)
+                            AND uploaded_by_admin_id <=> VALUES(uploaded_by_admin_id)
+                            AND uploaded_by_student_id <=> VALUES(uploaded_by_student_id)
+                          ) AND (@bishe_version_allowed := VALUES(version) >= version)
+                          THEN GREATEST(version + 1, VALUES(version))
+                          ELSE version + 0 * (@bishe_version_allowed := VALUES(version) >= version) END,
+                          order_id = IF(@bishe_version_allowed, VALUES(order_id), order_id),
+                          file_name = IF(@bishe_version_allowed, VALUES(file_name), file_name),
+                          file_type = IF(@bishe_version_allowed, VALUES(file_type), file_type),
+                          storage_key = IF(@bishe_version_allowed, VALUES(storage_key), storage_key),
+                          file_url = IF(@bishe_version_allowed, VALUES(file_url), file_url),
+                          file_size = IF(@bishe_version_allowed, VALUES(file_size), file_size),
+                          stage = IF(@bishe_version_allowed, VALUES(stage), stage),
+                          uploaded_by_admin_id = IF(@bishe_version_allowed, VALUES(uploaded_by_admin_id), uploaded_by_admin_id),
+                          uploaded_by_student_id = IF(@bishe_version_allowed, VALUES(uploaded_by_student_id), uploaded_by_student_id)
                         """;
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setString(1, id);
@@ -752,6 +809,7 @@ public class JdbcPlatformStore implements PlatformStore {
                     statement.setString(9, adminIdOrNull(file.getUploadedBy()));
                     statement.setString(10, studentIdOrNull(file.getUploadedBy()));
                     statement.setTimestamp(11, timestamp(defaultTime(file.getCreatedAt())));
+                    statement.setLong(12, Math.max(1L, file.getVersion()));
                     statement.executeUpdate();
                 }
             }
@@ -992,20 +1050,30 @@ public class JdbcPlatformStore implements PlatformStore {
                 String sql = """
                         INSERT INTO after_sales_tickets (
                           id, order_id, category, title, content, status, priority,
-                          handler_admin_id, resolution, created_at, updated_at, resolved_at
+                          handler_admin_id, resolution, created_at, updated_at, resolved_at, version
                         )
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON DUPLICATE KEY UPDATE
-                          order_id = VALUES(order_id),
-                          category = VALUES(category),
-                          title = VALUES(title),
-                          content = VALUES(content),
-                          status = VALUES(status),
-                          priority = VALUES(priority),
-                          handler_admin_id = VALUES(handler_admin_id),
-                          resolution = VALUES(resolution),
-                          updated_at = VALUES(updated_at),
-                          resolved_at = VALUES(resolved_at)
+                          version = CASE WHEN NOT (
+                            order_id <=> VALUES(order_id) AND category <=> VALUES(category)
+                            AND title <=> VALUES(title) AND content <=> VALUES(content)
+                            AND status <=> VALUES(status) AND priority <=> VALUES(priority)
+                            AND handler_admin_id <=> VALUES(handler_admin_id)
+                            AND resolution <=> VALUES(resolution)
+                            AND resolved_at <=> VALUES(resolved_at)
+                          ) AND (@bishe_version_allowed := VALUES(version) >= version)
+                          THEN GREATEST(version + 1, VALUES(version))
+                          ELSE version + 0 * (@bishe_version_allowed := VALUES(version) >= version) END,
+                          order_id = IF(@bishe_version_allowed, VALUES(order_id), order_id),
+                          category = IF(@bishe_version_allowed, VALUES(category), category),
+                          title = IF(@bishe_version_allowed, VALUES(title), title),
+                          content = IF(@bishe_version_allowed, VALUES(content), content),
+                          status = IF(@bishe_version_allowed, VALUES(status), status),
+                          priority = IF(@bishe_version_allowed, VALUES(priority), priority),
+                          handler_admin_id = IF(@bishe_version_allowed, VALUES(handler_admin_id), handler_admin_id),
+                          resolution = IF(@bishe_version_allowed, VALUES(resolution), resolution),
+                          updated_at = IF(@bishe_version_allowed, VALUES(updated_at), updated_at),
+                          resolved_at = IF(@bishe_version_allowed, VALUES(resolved_at), resolved_at)
                         """;
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setString(1, ticket.getId());
@@ -1020,6 +1088,7 @@ public class JdbcPlatformStore implements PlatformStore {
                     statement.setTimestamp(10, timestamp(defaultTime(ticket.getCreatedAt())));
                     statement.setTimestamp(11, timestamp(defaultTime(ticket.getUpdatedAt())));
                     statement.setTimestamp(12, timestamp(ticket.getResolvedAt()));
+                    statement.setLong(13, Math.max(1L, ticket.getVersion()));
                     statement.executeUpdate();
                 }
             }
@@ -1291,14 +1360,23 @@ public class JdbcPlatformStore implements PlatformStore {
                         )
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON DUPLICATE KEY UPDATE
-                          contact_hash = IF(VALUES(version) >= version, VALUES(contact_hash), contact_hash),
-                          contact_masked = IF(VALUES(version) >= version, VALUES(contact_masked), contact_masked),
-                          contact_encrypted = IF(VALUES(version) >= version, VALUES(contact_encrypted), contact_encrypted),
-                          display_name = IF(VALUES(version) >= version, VALUES(display_name), display_name),
-                          token_hash = IF(VALUES(version) >= version, VALUES(token_hash), token_hash),
-                          status = IF(VALUES(version) >= version, VALUES(status), status),
-                          last_login_at = IF(VALUES(version) >= version, VALUES(last_login_at), last_login_at),
-                          version = IF(VALUES(version) >= version, VALUES(version), version)
+                          version = CASE WHEN NOT (
+                            contact_hash <=> VALUES(contact_hash)
+                            AND contact_encrypted <=> VALUES(contact_encrypted)
+                            AND display_name <=> VALUES(display_name)
+                            AND token_hash <=> VALUES(token_hash)
+                            AND status <=> VALUES(status)
+                            AND last_login_at <=> VALUES(last_login_at)
+                          ) AND (@bishe_version_allowed := VALUES(version) >= version)
+                          THEN GREATEST(version + 1, VALUES(version))
+                          ELSE version + 0 * (@bishe_version_allowed := VALUES(version) >= version) END,
+                          contact_hash = IF(@bishe_version_allowed, VALUES(contact_hash), contact_hash),
+                          contact_masked = IF(@bishe_version_allowed, VALUES(contact_masked), contact_masked),
+                          contact_encrypted = IF(@bishe_version_allowed, VALUES(contact_encrypted), contact_encrypted),
+                          display_name = IF(@bishe_version_allowed, VALUES(display_name), display_name),
+                          token_hash = IF(@bishe_version_allowed, VALUES(token_hash), token_hash),
+                          status = IF(@bishe_version_allowed, VALUES(status), status),
+                          last_login_at = IF(@bishe_version_allowed, VALUES(last_login_at), last_login_at)
                         """;
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setString(1, account.getId());
@@ -1310,7 +1388,7 @@ public class JdbcPlatformStore implements PlatformStore {
                     statement.setString(7, defaultText(account.getStatus(), "ACTIVE"));
                     statement.setTimestamp(8, timestamp(account.getLastLoginAt()));
                     statement.setTimestamp(9, timestamp(defaultTime(account.getCreatedAt())));
-                    statement.setLong(10, Math.max(0L, account.getVersion()));
+                    statement.setLong(10, Math.max(1L, account.getVersion()));
                     statement.executeUpdate();
                 }
             }
@@ -1609,7 +1687,7 @@ public class JdbcPlatformStore implements PlatformStore {
                       status = ?,
                       reviewed_by_name = ?,
                       reviewed_at = ?,
-                      version = version + 1
+                      version = (version + 1)
                     WHERE id = ? AND version = ?
                     """;
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -1637,7 +1715,7 @@ public class JdbcPlatformStore implements PlatformStore {
                       resolution = ?,
                       updated_at = NOW(),
                       resolved_at = ?,
-                      version = version + 1
+                      version = (version + 1)
                     WHERE id = ? AND version = ?
                     """;
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -1669,7 +1747,7 @@ public class JdbcPlatformStore implements PlatformStore {
                       quality_score = ?,
                       quality_level = ?,
                       updated_at = NOW(),
-                      version = version + 1
+                      version = (version + 1)
                     WHERE id = ? AND version = ?
                     """;
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -1699,7 +1777,7 @@ public class JdbcPlatformStore implements PlatformStore {
                       transaction_no = ?,
                       callback_payload = ?,
                       paid_at = ?,
-                      version = version + 1
+                      version = (version + 1)
                     WHERE id = ? AND version = ?
                     """;
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -1735,7 +1813,7 @@ public class JdbcPlatformStore implements PlatformStore {
                       progress_percent = ?,
                       delivery_deadline = ?,
                       updated_at = NOW(),
-                      version = version + 1
+                      version = (version + 1)
                     WHERE id = ? AND version = ?
                     """;
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -2290,7 +2368,7 @@ public class JdbcPlatformStore implements PlatformStore {
             SET status = ?,
                 transaction_no = ?,
                 paid_at = ?,
-                version = version + 1
+                version = (version + 1)
             WHERE id = ? AND version = ?
             """;
 
@@ -2316,7 +2394,7 @@ public class JdbcPlatformStore implements PlatformStore {
             UPDATE service_orders
             SET paid_amount = ?,
                 unpaid_amount = ?,
-                version = version + 1
+                version = (version + 1)
             WHERE id = ? AND version = ?
             """;
 
@@ -2336,7 +2414,7 @@ public class JdbcPlatformStore implements PlatformStore {
             SET status = ?,
                 current_stage = ?,
                 progress_percent = ?,
-                version = version + 1
+                version = (version + 1)
             WHERE id = ? AND version = ?
             """;
 
@@ -2354,7 +2432,7 @@ public class JdbcPlatformStore implements PlatformStore {
         String sql = """
             UPDATE service_orders
             SET status = ?,
-                version = version + 1
+                version = (version + 1)
             WHERE id = ? AND version = ?
             """;
 
@@ -2370,7 +2448,7 @@ public class JdbcPlatformStore implements PlatformStore {
         String sql = """
             UPDATE leads
             SET status = ?,
-                version = version + 1
+                version = (version + 1)
             WHERE id = ? AND version = ?
             """;
 
@@ -2404,7 +2482,7 @@ public class JdbcPlatformStore implements PlatformStore {
                 reviewed_by_admin_id = ?,
                 reviewed_by_name = ?,
                 reviewed_at = NOW(),
-                version = version + 1
+                version = (version + 1)
             WHERE id = ? AND version = ?
             """;
 
@@ -2553,5 +2631,3 @@ public class JdbcPlatformStore implements PlatformStore {
         T run(Connection connection) throws SQLException;
     }
 }
-
-

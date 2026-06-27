@@ -57,8 +57,8 @@ if (!backendOpen) {
   backendPid = startProcess(
     'backend',
     root,
-    'cmd.exe',
-    ['/c', join(root, 'tools', 'run_backend.cmd')],
+    process.execPath,
+    [join(root, 'tools', 'run_backend.mjs')],
     'backend.log'
   );
 }

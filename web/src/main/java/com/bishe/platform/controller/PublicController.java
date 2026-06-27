@@ -44,6 +44,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -183,9 +184,9 @@ public class PublicController {
     }
 
     @PostMapping("/accounts/send-code")
-    public ApiResponse<Void> sendVerificationCode(@RequestBody Map<String, String> payload,
-                                                   jakarta.servlet.http.HttpServletRequest request) {
-        String contact = payload.getOrDefault("contact", "");
+    public ApiResponse<Map<String, Object>> sendVerificationCode(@RequestBody Map<String, String> payload,
+                                                                  jakarta.servlet.http.HttpServletRequest request) {
+        String contact = payload.getOrDefault("contact", "").trim();
         if (contact.isBlank()) {
             throw new IllegalArgumentException("请填写联系方式");
         }
@@ -200,13 +201,19 @@ public class PublicController {
         rateLimitDecisionService.checkSendCodeRateLimit(contact, clientIp);
 
         verificationCodeService.sendCode(contact);
-        return ApiResponse.ok(null);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("sent", true);
+        String debugCode = verificationCodeService.debugCode(contact);
+        if (!debugCode.isBlank()) {
+            result.put("debugCode", debugCode);
+        }
+        return ApiResponse.ok(result);
     }
 
     @PostMapping("/accounts/login")
     public ApiResponse<Map<String, Object>> accountLogin(@RequestBody Map<String, String> payload,
                                                          jakarta.servlet.http.HttpServletRequest request) {
-        String contact = payload.getOrDefault("contact", "");
+        String contact = payload.getOrDefault("contact", "").trim();
         String displayName = payload.getOrDefault("displayName", "");
         String verificationCode = payload.get("verificationCode");
 

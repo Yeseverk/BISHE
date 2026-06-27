@@ -1,6 +1,8 @@
+import { LOCAL_PAYMENT_CALLBACK_SECRET, loginAccount, paymentCallbackSignature } from './check_helpers.mjs';
+
 const API = 'http://127.0.0.1:8088/api';
 const ADMIN_TOKEN = 'demo-admin-token';
-const CALLBACK_SECRET = 'demo-callback-sign';
+const CALLBACK_SECRET = LOCAL_PAYMENT_CALLBACK_SECRET;
 
 async function request(path, options = {}) {
   const response = await fetch(`${API}${path}`, {
@@ -34,6 +36,7 @@ async function requestExpectFailure(path, options = {}) {
 
 const headers = { 'X-Admin-Token': ADMIN_TOKEN };
 
+const contact = `callback-demo-${Date.now()}@example.com`;
 const lead = await request('/public/leads', {
   method: 'POST',
   body: JSON.stringify({
@@ -45,7 +48,7 @@ const lead = await request('/public/leads', {
     deadline: '30天内',
     budgetIntent: '标准预算',
     schoolRequirement: '需要能本地运行并讲清楚题库、考试和成绩流程。',
-    contact: 'wechat-callback-demo'
+    contact
   })
 });
 
@@ -72,11 +75,18 @@ const payment = await request('/admin/payments', {
   })
 });
 
+const callbackTransactionNo = `WX-CALLBACK-${Date.now()}`;
+const callbackAmount = String(quote.depositAmount);
 const callbackPayload = {
   paymentId: payment.id,
-  transactionNo: `WX-CALLBACK-${Date.now()}`,
-  amount: String(quote.depositAmount),
-  signature: CALLBACK_SECRET
+  transactionNo: callbackTransactionNo,
+  amount: callbackAmount,
+  signature: paymentCallbackSignature({
+    paymentId: payment.id,
+    transactionNo: callbackTransactionNo,
+    amount: callbackAmount,
+    secret: CALLBACK_SECRET
+  })
 };
 
 const first = await request('/public/payments/callback', {
@@ -84,14 +94,20 @@ const first = await request('/public/payments/callback', {
   body: JSON.stringify(callbackPayload)
 });
 
-const afterFirst = await request(`/public/orders/${order.id}`);
+const portal = await loginAccount({ contact, displayName: '支付回调验证同学' });
+const studentHeaders = { 'X-Student-Token': portal.account.token };
+const afterFirst = await request(`/public/orders/${order.id}`, {
+  headers: studentHeaders
+});
 
 const second = await request('/public/payments/callback', {
   method: 'POST',
   body: JSON.stringify(callbackPayload)
 });
 
-const afterSecond = await request(`/public/orders/${order.id}`);
+const afterSecond = await request(`/public/orders/${order.id}`, {
+  headers: studentHeaders
+});
 
 const badSignatureMessage = await requestExpectFailure('/public/payments/callback', {
   method: 'POST',

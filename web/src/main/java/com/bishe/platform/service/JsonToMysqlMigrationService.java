@@ -106,12 +106,12 @@ public class JsonToMysqlMigrationService {
 
     private void requireJdbcMode() {
         if (!isJdbcMode() || targetStore == jsonStore) {
-            throw new IllegalStateException("JSON 到 MySQL 导入仅允许在 app.persistence-mode=jdbc/mysql 且目标 Store 为 JDBC 时执行");
+            throw new IllegalStateException("JSON 到 MySQL 导入仅允许在 app.persistence-mode=jdbc 且目标 Store 为 JDBC 时执行");
         }
     }
 
     private boolean isJdbcMode() {
         String mode = properties.getPersistenceMode();
-        return "jdbc".equalsIgnoreCase(mode) || "mysql".equalsIgnoreCase(mode);
+        return "jdbc".equalsIgnoreCase(mode);
     }
 }

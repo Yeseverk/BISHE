@@ -1,3 +1,5 @@
+import { loginAccount, paymentCallbackSignature } from './check_helpers.mjs';
+
 const API = 'http://127.0.0.1:8088/api';
 const SUPER = { 'X-Admin-Token': 'demo-admin-token' };
 
@@ -76,7 +78,7 @@ const forbidden = await requestFailure('/admin/quote-rules', {
 });
 assert(forbidden.response.status === 403, 'role permission denial should return 403');
 
-const contact = `backend-contract-${suffix}`;
+const contact = `backend-contract-${suffix}@example.com`;
 const lead = (await request('/public/leads', {
   method: 'POST',
   body: JSON.stringify({
@@ -92,10 +94,7 @@ const lead = (await request('/public/leads', {
   })
 })).body.data;
 
-const accountPortal = (await request('/public/accounts/login', {
-  method: 'POST',
-  body: JSON.stringify({ contact, displayName: '后端契约账户' })
-})).body.data;
+const accountPortal = await loginAccount({ contact, displayName: '后端契约账户' });
 const accountToken = accountPortal.account.token;
 const headerPortal = (await request('/public/accounts/me', {
   headers: { 'X-Student-Token': accountToken }
@@ -141,13 +140,18 @@ const samePayment = (await request('/admin/payments', {
 assert(firstPayment.id === samePayment.id, 'payment clientRequestId should be idempotent');
 
 const transactionNo = `TX-BACKEND-${suffix}`;
+const firstPaymentCallbackAmount = '100.00';
 const paidPayment = (await request('/public/payments/callback', {
   method: 'POST',
   body: JSON.stringify({
     paymentId: firstPayment.id,
     transactionNo,
-    amount: '100.00',
-    signature: 'demo-callback-sign'
+    amount: firstPaymentCallbackAmount,
+    signature: paymentCallbackSignature({
+      paymentId: firstPayment.id,
+      transactionNo,
+      amount: firstPaymentCallbackAmount
+    })
   })
 })).body.data;
 assert(paidPayment.status === 'PAID', 'payment callback should mark payment paid');
@@ -157,8 +161,12 @@ const duplicateCallback = (await request('/public/payments/callback', {
   body: JSON.stringify({
     paymentId: firstPayment.id,
     transactionNo,
-    amount: '100.00',
-    signature: 'demo-callback-sign'
+    amount: firstPaymentCallbackAmount,
+    signature: paymentCallbackSignature({
+      paymentId: firstPayment.id,
+      transactionNo,
+      amount: firstPaymentCallbackAmount
+    })
   })
 })).body.data;
 assert(duplicateCallback.id === firstPayment.id && duplicateCallback.status === 'PAID', 'duplicate callback should be idempotent');
@@ -175,13 +183,18 @@ const secondPayment = (await request('/admin/payments', {
   })
 })).body.data;
 
+const secondPaymentCallbackAmount = '50.00';
 await requestFailure('/public/payments/callback', {
   method: 'POST',
   body: JSON.stringify({
     paymentId: secondPayment.id,
     transactionNo,
-    amount: '50.00',
-    signature: 'demo-callback-sign'
+    amount: secondPaymentCallbackAmount,
+    signature: paymentCallbackSignature({
+      paymentId: secondPayment.id,
+      transactionNo,
+      amount: secondPaymentCallbackAmount
+    })
   })
 });
 
