@@ -1,25 +1,24 @@
 # 应用配置
 app:
   persistence-mode: jdbc
-  field-encryption-key: ${FIELD_ENCRYPTION_KEY:}
-  payment-callback-secret: ${PAYMENT_CALLBACK_SECRET:demo-callback-sign}
+  database-url: ${BISHE_DB_URL:}
+  database-username: ${BISHE_DB_USERNAME:}
+  database-password: ${BISHE_DB_PASSWORD:}
+  field-encryption-key: ${BISHE_FIELD_ENCRYPTION_KEY:}
+  payment-callback-secret: ${BISHE_PAYMENT_CALLBACK_SECRET:}
 
-  # Redis分布式锁配置（可选，未配置时自动降级为本地synchronized）
+  # Redis配置
   redis:
-    enabled: false  # 改为true启用分布式锁
-    host: localhost
-    port: 6379
-    password: ""
-    database: 0
-    pool-size: 64
-    min-idle-size: 10
+    enabled: ${BISHE_REDIS_ENABLED:true}
+    url: ${BISHE_REDIS_URL:}
+    password: ${BISHE_REDIS_PASSWORD:}
 
 # 数据源配置
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/bishe_platform?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai
-    username: bishe_app
-    password: ${DB_PASSWORD}
+    url: ${BISHE_DB_URL:}
+    username: ${BISHE_DB_USERNAME:}
+    password: ${BISHE_DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
   flyway:
     enabled: true

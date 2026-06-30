@@ -1,6 +1,6 @@
 package com.bishe.platform.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDateTime;
 
@@ -21,9 +21,9 @@ public class StudentAccount {
     public void setContact(String contact) { this.contact = contact; }
     public String getDisplayName() { return displayName; }
     public void setDisplayName(String displayName) { this.displayName = displayName; }
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     public String getToken() { return token; }
     public void setToken(String token) { this.token = token; }
-    @JsonIgnore
     public String getTokenHash() { return tokenHash; }
     public void setTokenHash(String tokenHash) { this.tokenHash = tokenHash; }
     public String getStatus() { return status; }

@@ -103,6 +103,23 @@ class VerificationCodeServiceTest {
     }
 
     @Test
+    void testSendCodeCleansStoredCodeWhenSenderThrows() {
+        VerificationCodeSender sender = mock(VerificationCodeSender.class);
+        when(sender.getType()).thenReturn("mock");
+
+        final String[] capturedCode = new String[1];
+        when(sender.send(anyString(), anyString())).thenAnswer(invocation -> {
+            capturedCode[0] = invocation.getArgument(1);
+            throw new RuntimeException("sms gateway down");
+        });
+
+        VerificationCodeService service = new VerificationCodeService(sender, null);
+
+        assertThrows(IllegalStateException.class, () -> service.sendCode("13800138000"));
+        assertFalse(service.verifyCode("13800138000", capturedCode[0]), "发送异常后不应保留可用验证码");
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void testRedisStorage() {
         VerificationCodeSender sender = mock(VerificationCodeSender.class);
@@ -116,5 +133,28 @@ class VerificationCodeServiceTest {
         assertDoesNotThrow(() -> service.sendCode("13800138000"));
         verify(redissonClient, never()).getBucket(contains("13800138000"));
         verify(bucket).set(anyString(), any(Duration.class));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testRedisStoresCodeHashInsteadOfPlaintextCode() {
+        VerificationCodeSender sender = mock(VerificationCodeSender.class);
+        when(sender.getType()).thenReturn("mock");
+        when(sender.send(anyString(), anyString())).thenReturn(true);
+        RedissonClient redissonClient = mock(RedissonClient.class);
+        RBucket<String> bucket = mock(RBucket.class);
+        when(redissonClient.<String>getBucket(anyString())).thenReturn(bucket);
+
+        VerificationCodeService service = new VerificationCodeService(sender, redissonClient);
+        service.sendCode("13800138000");
+
+        org.mockito.ArgumentCaptor<String> sentCode = org.mockito.ArgumentCaptor.forClass(String.class);
+        org.mockito.ArgumentCaptor<String> storedCode = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(sender).send(eq("13800138000"), sentCode.capture());
+        verify(bucket).set(storedCode.capture(), any(Duration.class));
+
+        assertNotEquals(sentCode.getValue(), storedCode.getValue());
+        assertEquals(64, storedCode.getValue().length());
+        assertTrue(storedCode.getValue().matches("[0-9a-f]+"));
     }
 }

@@ -139,7 +139,7 @@ const portal = await loginAccount({ contact, displayName: '支付硬化验证同
 
 const ticket = await request(`/public/orders/${order.id}/tickets`, {
   method: 'POST',
-  headers: { 'X-Student-Token': portal.account.token },
+  headers: { 'X-Student-Token': (portal.sessionToken || portal.account.token) },
   body: JSON.stringify({
     category: '运行问题',
     title: '需要确认演示流程',

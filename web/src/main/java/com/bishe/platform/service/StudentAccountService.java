@@ -66,21 +66,12 @@ public class StudentAccountService {
                     StudentAccount created = new StudentAccount();
                     created.setId(IdGenerator.next("STU"));
                     created.setContact(normalized);
-                    String token = IdGenerator.next("STU-TOKEN");
-                    created.setToken(token);
-                    created.setTokenHash(hashToken(token));
                     created.setCreatedAt(LocalDateTime.now());
                     accounts.add(0, created);
                     auditService.notify("system", "STUDENT_ACCOUNT_CREATED", "学生账户已创建", PrivacySanitizer.maskContact(normalized), "INFO");
                     return created;
                 });
-        if (account.getToken() == null || account.getToken().isBlank()) {
-            String token = IdGenerator.next("STU-TOKEN");
-            account.setToken(token);
-            account.setTokenHash(hashToken(token));
-        } else if (account.getTokenHash() == null || account.getTokenHash().isBlank()) {
-            account.setTokenHash(hashToken(account.getToken()));
-        }
+        issueSessionToken(account);
         account.setDisplayName(defaultText(cleanText(displayName, 30), defaultText(account.getDisplayName(), PrivacySanitizer.maskContact(normalized))));
         account.setLastLoginAt(LocalDateTime.now());
         store.writeStudentAccounts(accounts);
@@ -127,7 +118,10 @@ public class StudentAccountService {
         stats.put("tickets", tickets.size());
 
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("account", publicAccount(account, includeSessionToken ? token : null));
+        result.put("account", publicAccount(account, null));
+        if (includeSessionToken) {
+            result.put("sessionToken", token);
+        }
         result.put("stats", stats);
         result.put("leads", leads.stream().map(this::publicLead).toList());
         result.put("orders", orders.stream().map(this::publicOrder).toList());
@@ -284,11 +278,32 @@ public class StudentAccountService {
         }
         String cleanToken = token.trim();
         String submittedHash = hashToken(cleanToken);
-        return store.readStudentAccounts().stream()
-                .filter(account -> tokenMatches(account, cleanToken, submittedHash))
-                .filter(account -> "ACTIVE".equals(account.getStatus()))
-                .findFirst()
-                .orElseThrow(() -> new UnauthorizedException("账户令牌无效"));
+        StudentAccount account = store.readStudentAccountByTokenHash(submittedHash);
+        if (isActive(account)) {
+            return account;
+        }
+        StudentAccount legacyAccount = resolveLegacyRawToken(cleanToken, submittedHash);
+        if (isActive(legacyAccount)) {
+            return legacyAccount;
+        }
+        throw new UnauthorizedException("账户令牌无效");
+    }
+
+    private void issueSessionToken(StudentAccount account) {
+        String token = SecureTokenGenerator.bearerToken();
+        account.setToken(token);
+        account.setTokenHash(hashToken(token));
+    }
+
+    private StudentAccount resolveLegacyRawToken(String rawToken, String submittedHash) {
+        if (!rawToken.startsWith("STU-TOKEN-")) {
+            return null;
+        }
+        return store.migrateLegacyStudentToken(rawToken, submittedHash);
+    }
+
+    private boolean isActive(StudentAccount account) {
+        return account != null && "ACTIVE".equals(account.getStatus());
     }
 
     private String normalize(String value) {
@@ -307,16 +322,6 @@ public class StudentAccountService {
         return cleaned.length() > maxLength ? cleaned.substring(0, maxLength) : cleaned;
     }
 
-    private boolean tokenMatches(StudentAccount account, String rawToken, String submittedHash) {
-        if (account.getTokenHash() != null && !account.getTokenHash().isBlank()) {
-            return constantEquals(account.getTokenHash(), submittedHash);
-        }
-        if (account.getToken() != null && !account.getToken().isBlank()) {
-            return constantEquals(account.getToken(), rawToken);
-        }
-        return false;
-    }
-
     private String hashToken(String token) {
         if (token == null || token.isBlank()) {
             return "";
@@ -330,10 +335,4 @@ public class StudentAccountService {
         }
     }
 
-    private boolean constantEquals(String first, String second) {
-        if (first == null || second == null) {
-            return false;
-        }
-        return MessageDigest.isEqual(first.getBytes(StandardCharsets.UTF_8), second.getBytes(StandardCharsets.UTF_8));
-    }
 }

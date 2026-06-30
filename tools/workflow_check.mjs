@@ -72,7 +72,7 @@ const paid = await request(`/admin/payments/${payment.id}/simulate-paid`, {
 
 const portal = await loginAccount({ contact, displayName: '工作流验证同学' });
 const publicOrder = await request(`/public/orders/${order.id}`, {
-  headers: { 'X-Student-Token': portal.account.token }
+  headers: { 'X-Student-Token': (portal.sessionToken || portal.account.token) }
 });
 
 console.log(JSON.stringify({

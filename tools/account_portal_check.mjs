@@ -79,7 +79,7 @@ const portal = await loginAccount({ contact, displayName: '账户验证同学' }
 
 await request(`/public/orders/${order.id}/tickets`, {
   method: 'POST',
-  headers: { 'X-Student-Token': portal.account.token },
+  headers: { 'X-Student-Token': (portal.sessionToken || portal.account.token) },
   body: JSON.stringify({
     category: '账户中心',
     title: '验证账户聚合售后工单',
@@ -89,7 +89,7 @@ await request(`/public/orders/${order.id}/tickets`, {
 });
 
 const refreshed = await request('/public/accounts/me', {
-  headers: { 'X-Student-Token': portal.account.token }
+  headers: { 'X-Student-Token': (portal.sessionToken || portal.account.token) }
 });
 
 if (refreshed.stats.leads < 1 || refreshed.stats.orders < 1 || refreshed.stats.paidPayments < 1 || refreshed.stats.files < 1 || refreshed.stats.tickets < 1) {

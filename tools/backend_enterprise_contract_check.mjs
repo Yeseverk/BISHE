@@ -95,7 +95,7 @@ const lead = (await request('/public/leads', {
 })).body.data;
 
 const accountPortal = await loginAccount({ contact, displayName: '后端契约账户' });
-const accountToken = accountPortal.account.token;
+const accountToken = (accountPortal.sessionToken || accountPortal.account.token);
 const headerPortal = (await request('/public/accounts/me', {
   headers: { 'X-Student-Token': accountToken }
 })).body.data;

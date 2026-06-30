@@ -143,6 +143,7 @@ export interface SchoolRequirement {
 }
 
 export interface PortalData {
+  sessionToken?: string;
   account: StudentAccount;
   stats: {
     leads: number;
@@ -173,7 +174,7 @@ export function makeIdempotencyKey(scope: string) {
 }
 
 export function saveStudentSession(portal: PortalData) {
-  const token = portal.account.token;
+  const token = portal.sessionToken || portal.account.token;
   if (token) {
     localStorage.setItem(STUDENT_TOKEN_KEY, token);
   }

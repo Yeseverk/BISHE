@@ -305,6 +305,36 @@ public class JsonStore implements PlatformStore {
         return readList("student-accounts.json", new TypeReference<>() {});
     }
 
+    public synchronized StudentAccount readStudentAccountByTokenHash(String tokenHash) {
+        if (tokenHash == null || tokenHash.isBlank()) {
+            return null;
+        }
+        return readStudentAccounts().stream()
+                .filter(account -> tokenHash.equals(account.getTokenHash()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    @Override
+    public synchronized StudentAccount migrateLegacyStudentToken(String rawToken, String tokenHash) {
+        if (rawToken == null || rawToken.isBlank() || tokenHash == null || tokenHash.isBlank()) {
+            return null;
+        }
+        List<StudentAccount> accounts = readStudentAccounts();
+        StudentAccount matched = accounts.stream()
+                .filter(account -> account.getTokenHash() == null || account.getTokenHash().isBlank())
+                .filter(account -> rawToken.equals(account.getToken()))
+                .findFirst()
+                .orElse(null);
+        if (matched == null) {
+            return null;
+        }
+        matched.setToken(null);
+        matched.setTokenHash(tokenHash);
+        writeStudentAccounts(accounts);
+        return matched;
+    }
+
     public synchronized void writeStudentAccounts(List<StudentAccount> accounts) {
         writeList("student-accounts.json", accounts);
     }
@@ -689,4 +719,3 @@ public class JsonStore implements PlatformStore {
         writeList("idempotency-keys.json", records);
     }
 }
-

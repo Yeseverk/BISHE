@@ -76,6 +76,10 @@ public interface PlatformStore {
     void writeStylePresets(List<StylePreset> presets);
 
     List<StudentAccount> readStudentAccounts();
+    StudentAccount readStudentAccountByTokenHash(String tokenHash);
+    default StudentAccount migrateLegacyStudentToken(String rawToken, String tokenHash) {
+        return null;
+    }
     void writeStudentAccounts(List<StudentAccount> accounts);
 
     List<ServicePackage> readServicePackages();

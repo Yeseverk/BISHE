@@ -119,13 +119,13 @@ await expectFailure('/admin/orders', {
 }, 403);
 
 const portal = await loginAccount({ contact, displayName: '访问控制验证同学' });
-const studentHeaders = { 'X-Student-Token': portal.account.token };
+const studentHeaders = { 'X-Student-Token': (portal.sessionToken || portal.account.token) };
 
 const otherPortal = await loginAccount({ contact: `other-${suffix}@example.com`, displayName: '无权账户' });
 
 await expectFailure(`/public/orders/${order.id}/files`, {}, 401, '认证令牌');
 await expectFailure(`/public/orders/${order.id}/files`, {
-  headers: { 'X-Student-Token': otherPortal.account.token }
+  headers: { 'X-Student-Token': (otherPortal.sessionToken || otherPortal.account.token) }
 }, 403, '无权');
 
 const publicUpload = (await request(`/public/orders/${order.id}/files`, {

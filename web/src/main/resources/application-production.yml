@@ -5,9 +5,9 @@ spring:
   application:
     name: bishe-platform-web
   datasource:
-    url: jdbc:mysql://localhost:3306/bishe_platform?useSSL=true&requireSSL=true&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=false
-    username: ${DB_USERNAME}  # 从环境变量读取
-    password: ${DB_PASSWORD}  # 从环境变量读取
+    url: ${BISHE_DB_URL:}  # 从环境变量读取
+    username: ${BISHE_DB_USERNAME:}  # 从环境变量读取
+    password: ${BISHE_DB_PASSWORD:}  # 从环境变量读取
     hikari:
       maximum-pool-size: 20
       minimum-idle: 5
@@ -23,13 +23,16 @@ app:
   redis:
     enabled: true
     url: ${BISHE_REDIS_URL:}
-    password: ${REDIS_PASSWORD:}
+    password: ${BISHE_REDIS_PASSWORD:}
   sms:
     provider: ${BISHE_SMS_PROVIDER:}
     webhook-url: ${BISHE_SMS_WEBHOOK_URL:}
     webhook-secret: ${BISHE_SMS_WEBHOOK_SECRET:}
   data-dir: ${BISHE_DATA_DIR:/var/bishe-platform/data}
   persistence-mode: jdbc  # 生产环境必须使用jdbc模式
+  database-url: ${BISHE_DB_URL:}
+  database-username: ${BISHE_DB_USERNAME:}
+  database-password: ${BISHE_DB_PASSWORD:}
   admin-token: ${BISHE_ADMIN_TOKEN:}  # 必须从环境变量设置
   payment-callback-secret: ${BISHE_PAYMENT_CALLBACK_SECRET:}  # 必须从环境变量设置
   field-encryption-key: ${BISHE_FIELD_ENCRYPTION_KEY:}  # AES-256密钥（32字节hex或base64）
@@ -49,8 +52,8 @@ app:
 # 1. BISHE_ADMIN_TOKEN: 超级管理员token（高强度随机字符串，至少32字符）
 # 2. BISHE_PAYMENT_CALLBACK_SECRET: 支付回调签名密钥（高强度随机字符串）
 # 3. BISHE_FIELD_ENCRYPTION_KEY: 字段加密密钥（32字节，用于敏感字段AES-256-GCM加密）
-# 4. DB_USERNAME / DB_PASSWORD: 数据库凭据
-# 5. BISHE_REDIS_URL / REDIS_PASSWORD: Redis连接与密码
+# 4. BISHE_DB_URL / BISHE_DB_USERNAME / BISHE_DB_PASSWORD: 数据库连接与凭据
+# 5. BISHE_REDIS_URL / BISHE_REDIS_PASSWORD: Redis连接与密码
 # 6. BISHE_SMS_PROVIDER=webhook
 # 7. BISHE_SMS_WEBHOOK_URL / BISHE_SMS_WEBHOOK_SECRET: 验证码发送网关
 # 8. BISHE_CORS_ALLOWED_ORIGINS: 生产前端 HTTPS 域名白名单，多个用英文逗号分隔
@@ -60,10 +63,11 @@ app:
 # export BISHE_ADMIN_TOKEN="$(openssl rand -hex 32)"
 # export BISHE_PAYMENT_CALLBACK_SECRET="$(openssl rand -hex 32)"
 # export BISHE_FIELD_ENCRYPTION_KEY="$(openssl rand -hex 32)"
-# export DB_USERNAME="bishe_app"
-# export DB_PASSWORD="your-secure-password"
+# export BISHE_DB_URL="jdbc:mysql://localhost:3306/bishe_platform?useSSL=true&requireSSL=true&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=false"
+# export BISHE_DB_USERNAME="bishe_app"
+# export BISHE_DB_PASSWORD="your-secure-password"
 # export BISHE_REDIS_URL="redis://redis.example.com:6379"
-# export REDIS_PASSWORD="your-redis-password"
+# export BISHE_REDIS_PASSWORD="your-redis-password"
 # export BISHE_SMS_PROVIDER="webhook"
 # export BISHE_SMS_WEBHOOK_URL="https://sms-gateway.example.com/send"
 # export BISHE_SMS_WEBHOOK_SECRET="$(openssl rand -hex 32)"

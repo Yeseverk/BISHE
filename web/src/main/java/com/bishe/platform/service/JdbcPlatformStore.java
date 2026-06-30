@@ -231,7 +231,7 @@ public class JdbcPlatformStore implements PlatformStore {
     }
 
     @Override
-    public synchronized List<Lead> readLeads() {
+    public List<Lead> readLeads() {
         return withConnection(connection -> {
             List<Lead> leads = new ArrayList<>();
             String sql = """
@@ -353,7 +353,7 @@ public class JdbcPlatformStore implements PlatformStore {
     }
 
     @Override
-    public synchronized List<Quote> readQuotes() {
+    public List<Quote> readQuotes() {
         return withConnection(connection -> {
             List<Quote> quotes = new ArrayList<>();
             String sql = """
@@ -451,7 +451,7 @@ public class JdbcPlatformStore implements PlatformStore {
     }
 
     @Override
-    public synchronized List<ServiceOrder> readOrders() {
+    public List<ServiceOrder> readOrders() {
         return withConnection(connection -> {
             List<ServiceOrder> orders = new ArrayList<>();
             String sql = """
@@ -552,7 +552,7 @@ public class JdbcPlatformStore implements PlatformStore {
     }
 
     @Override
-    public synchronized List<Payment> readPayments() {
+    public List<Payment> readPayments() {
         return withConnection(connection -> {
             List<Payment> payments = new ArrayList<>();
             String sql = """
@@ -651,7 +651,7 @@ public class JdbcPlatformStore implements PlatformStore {
     }
 
     @Override
-    public synchronized List<Refund> readRefunds() {
+    public List<Refund> readRefunds() {
         return withConnection(connection -> {
             List<Refund> refunds = new ArrayList<>();
             String sql = """
@@ -734,7 +734,7 @@ public class JdbcPlatformStore implements PlatformStore {
         });
     }
     @Override
-    public synchronized List<DeliverableFile> readDeliverables() {
+    public List<DeliverableFile> readDeliverables() {
         return withConnection(connection -> {
             List<DeliverableFile> deliverables = new ArrayList<>();
             String sql = """
@@ -817,7 +817,7 @@ public class JdbcPlatformStore implements PlatformStore {
         });
     }
     @Override
-    public synchronized List<ProjectTemplate> readTemplates() {
+    public List<ProjectTemplate> readTemplates() {
         return withConnection(connection -> {
             List<ProjectTemplate> templates = new ArrayList<>();
             String sql = """
@@ -884,7 +884,7 @@ public class JdbcPlatformStore implements PlatformStore {
         });
     }
     @Override
-    public synchronized List<OperationLog> readLogs() {
+    public List<OperationLog> readLogs() {
         return withConnection(connection -> {
             List<OperationLog> logs = new ArrayList<>();
             String sql = """
@@ -944,7 +944,7 @@ public class JdbcPlatformStore implements PlatformStore {
     }
 
     @Override
-    public synchronized List<NotificationItem> readNotifications() {
+    public List<NotificationItem> readNotifications() {
         return withConnection(connection -> {
             List<NotificationItem> notifications = new ArrayList<>();
             String sql = """
@@ -1010,7 +1010,7 @@ public class JdbcPlatformStore implements PlatformStore {
         });
     }
     @Override
-    public synchronized List<AfterSalesTicket> readTickets() {
+    public List<AfterSalesTicket> readTickets() {
         return withConnection(connection -> {
             List<AfterSalesTicket> tickets = new ArrayList<>();
             String sql = """
@@ -1096,7 +1096,7 @@ public class JdbcPlatformStore implements PlatformStore {
         });
     }
     @Override
-    public synchronized List<ContentBlock> readContentBlocks() {
+    public List<ContentBlock> readContentBlocks() {
         return withConnection(connection -> {
             List<ContentBlock> blocks = new ArrayList<>();
             String sql = """
@@ -1168,7 +1168,7 @@ public class JdbcPlatformStore implements PlatformStore {
         });
     }
     @Override
-    public synchronized List<QuoteRule> readQuoteRules() {
+    public List<QuoteRule> readQuoteRules() {
         return withConnection(connection -> {
             List<QuoteRule> rules = new ArrayList<>();
             String sql = """
@@ -1235,7 +1235,7 @@ public class JdbcPlatformStore implements PlatformStore {
     }
 
     @Override
-    public synchronized List<StylePreset> readStylePresets() {
+    public List<StylePreset> readStylePresets() {
         return withConnection(connection -> {
             List<StylePreset> presets = new ArrayList<>();
             String sql = """
@@ -1309,7 +1309,7 @@ public class JdbcPlatformStore implements PlatformStore {
         });
     }
     @Override
-    public synchronized List<StudentAccount> readStudentAccounts() {
+    public List<StudentAccount> readStudentAccounts() {
         return withConnection(connection -> {
             List<StudentAccount> accounts = new ArrayList<>();
             String sql = """
@@ -1321,20 +1321,49 @@ public class JdbcPlatformStore implements PlatformStore {
             try (PreparedStatement statement = connection.prepareStatement(sql);
                  ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
-                    StudentAccount account = new StudentAccount();
-                    account.setId(rows.getString("id"));
-                    account.setContact(rawOrMasked(rows.getBytes("contact_encrypted"), rows.getString("contact_masked")));
-                    account.setDisplayName(rows.getString("display_name"));
-                    account.setTokenHash(rows.getString("token_hash"));
-                    account.setStatus(rows.getString("status"));
-                    account.setLastLoginAt(localDateTime(rows.getTimestamp("last_login_at")));
-                    account.setCreatedAt(localDateTime(rows.getTimestamp("created_at")));
-                    account.setVersion(rows.getLong("version"));
-                    accounts.add(account);
+                    accounts.add(mapStudentAccount(rows));
                 }
             }
             return accounts;
         });
+    }
+
+    @Override
+    public StudentAccount readStudentAccountByTokenHash(String tokenHash) {
+        if (tokenHash == null || tokenHash.isBlank()) {
+            return null;
+        }
+        return withConnection(connection -> {
+            String sql = """
+                    SELECT id, contact_masked, contact_encrypted, display_name, token_hash,
+                           status, last_login_at, created_at, version
+                    FROM student_accounts
+                    WHERE token_hash = ?
+                    LIMIT 1
+                    """;
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, tokenHash);
+                try (ResultSet rows = statement.executeQuery()) {
+                    if (rows.next()) {
+                        return mapStudentAccount(rows);
+                    }
+                }
+            }
+            return null;
+        });
+    }
+
+    private StudentAccount mapStudentAccount(ResultSet rows) throws SQLException {
+        StudentAccount account = new StudentAccount();
+        account.setId(rows.getString("id"));
+        account.setContact(rawOrMasked(rows.getBytes("contact_encrypted"), rows.getString("contact_masked")));
+        account.setDisplayName(rows.getString("display_name"));
+        account.setTokenHash(rows.getString("token_hash"));
+        account.setStatus(rows.getString("status"));
+        account.setLastLoginAt(localDateTime(rows.getTimestamp("last_login_at")));
+        account.setCreatedAt(localDateTime(rows.getTimestamp("created_at")));
+        account.setVersion(rows.getLong("version"));
+        return account;
     }
 
     @Override
@@ -1396,7 +1425,7 @@ public class JdbcPlatformStore implements PlatformStore {
         });
     }
     @Override
-    public synchronized List<ServicePackage> readServicePackages() {
+    public List<ServicePackage> readServicePackages() {
         return withConnection(connection -> {
             List<ServicePackage> packages = new ArrayList<>();
             String sql = """
@@ -1476,7 +1505,7 @@ public class JdbcPlatformStore implements PlatformStore {
     }
 
     @Override
-    public synchronized List<SchoolRequirement> readSchoolRequirements() {
+    public List<SchoolRequirement> readSchoolRequirements() {
         return withConnection(connection -> {
             List<SchoolRequirement> requirements = new ArrayList<>();
             String sql = """
@@ -1546,7 +1575,7 @@ public class JdbcPlatformStore implements PlatformStore {
         });
     }
     @Override
-    public synchronized List<BackupSnapshot> readBackupSnapshots() {
+    public List<BackupSnapshot> readBackupSnapshots() {
         return withConnection(connection -> {
             List<BackupSnapshot> snapshots = new ArrayList<>();
             String sql = """
@@ -1619,7 +1648,7 @@ public class JdbcPlatformStore implements PlatformStore {
     }
 
     @Override
-    public synchronized List<TrafficEvent> readTrafficEvents() {
+    public List<TrafficEvent> readTrafficEvents() {
         return withConnection(connection -> {
             List<TrafficEvent> events = new ArrayList<>();
             String sql = """

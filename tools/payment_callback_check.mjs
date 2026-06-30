@@ -95,7 +95,7 @@ const first = await request('/public/payments/callback', {
 });
 
 const portal = await loginAccount({ contact, displayName: '支付回调验证同学' });
-const studentHeaders = { 'X-Student-Token': portal.account.token };
+const studentHeaders = { 'X-Student-Token': (portal.sessionToken || portal.account.token) };
 const afterFirst = await request(`/public/orders/${order.id}`, {
   headers: studentHeaders
 });

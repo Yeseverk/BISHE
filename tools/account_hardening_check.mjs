@@ -49,7 +49,7 @@ if (portal.account.displayName.length > 30) {
 }
 
 const refreshed = await request('/public/accounts/me', {
-  headers: { 'X-Student-Token': portal.account.token }
+  headers: { 'X-Student-Token': (portal.sessionToken || portal.account.token) }
 });
 if (refreshed.account.id !== portal.account.id) {
   throw new Error('account token did not resolve the same account');

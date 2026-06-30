@@ -70,7 +70,7 @@ const file = await request('/admin/deliverables', {
 });
 
 const portal = await loginAccount({ contact, displayName: '运营流程验证同学' });
-const studentHeaders = { 'X-Student-Token': portal.account.token };
+const studentHeaders = { 'X-Student-Token': (portal.sessionToken || portal.account.token) };
 
 const publicUpload = await request(`/public/orders/${order.id}/files`, {
   method: 'POST',

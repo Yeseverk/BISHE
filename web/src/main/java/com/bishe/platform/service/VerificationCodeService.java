@@ -28,6 +28,7 @@ public class VerificationCodeService {
     private static final int CODE_EXPIRY_MINUTES = 5;
 
     private final Map<String, CodeEntry> codeStore = new ConcurrentHashMap<>();
+    private final Map<String, DebugCodeEntry> debugCodeStore = new ConcurrentHashMap<>();
     private final SecureRandom secureRandom = new SecureRandom();
     private final VerificationCodeSender sender;
     private final RedissonClient redissonClient;
@@ -42,10 +43,20 @@ public class VerificationCodeService {
     }
 
     private static class CodeEntry {
+        final String codeHash;
+        final LocalDateTime expiry;
+
+        CodeEntry(String codeHash, LocalDateTime expiry) {
+            this.codeHash = codeHash;
+            this.expiry = expiry;
+        }
+    }
+
+    private static class DebugCodeEntry {
         final String code;
         final LocalDateTime expiry;
 
-        CodeEntry(String code, LocalDateTime expiry) {
+        DebugCodeEntry(String code, LocalDateTime expiry) {
             this.code = code;
             this.expiry = expiry;
         }
@@ -59,23 +70,35 @@ public class VerificationCodeService {
     public boolean sendCode(String contact) {
         String code = generateCode();
         LocalDateTime expiry = LocalDateTime.now().plusMinutes(CODE_EXPIRY_MINUTES);
+        String key = codeKey(contact);
+        String codeHash = codeHash(contact, code);
 
         // 存储验证码（Redis优先，否则内存）
         if (redissonClient != null) {
-            String key = codeKey(contact);
             RBucket<String> bucket = redissonClient.getBucket(key);
-            bucket.set(code, Duration.ofMinutes(CODE_EXPIRY_MINUTES));
+            bucket.set(codeHash, Duration.ofMinutes(CODE_EXPIRY_MINUTES));
             log.debug("验证码已存储到Redis: {}", PrivacySanitizer.maskContact(contact));
         } else {
-            codeStore.put(contact, new CodeEntry(code, expiry));
+            codeStore.put(key, new CodeEntry(codeHash, expiry));
             log.warn("验证码使用内存存储（多实例部署不可用）: {}", PrivacySanitizer.maskContact(contact));
         }
 
+        if ("log".equalsIgnoreCase(sender.getType())) {
+            debugCodeStore.put(key, new DebugCodeEntry(code, expiry));
+        }
+
         // 调用发送器发送验证码
-        boolean sent = sender.send(contact, code);
-        if (!sent) {
+        try {
+            boolean sent = sender.send(contact, code);
+            if (!sent) {
+                throw new IllegalStateException("验证码发送失败，请稍后重试");
+            }
+        } catch (RuntimeException exception) {
             removeStoredCode(contact);
-            throw new IllegalStateException("验证码发送失败，请稍后重试");
+            if (exception instanceof IllegalStateException) {
+                throw exception;
+            }
+            throw new IllegalStateException("验证码发送失败，请稍后重试", exception);
         }
         return true;
     }
@@ -84,12 +107,10 @@ public class VerificationCodeService {
         if (!"log".equalsIgnoreCase(sender.getType())) {
             return "";
         }
-        if (redissonClient != null) {
-            String storedCode = redissonClient.<String>getBucket(codeKey(contact)).get();
-            return storedCode == null ? "" : storedCode;
-        }
-        CodeEntry entry = codeStore.get(contact);
+        String key = codeKey(contact);
+        DebugCodeEntry entry = debugCodeStore.get(key);
         if (entry == null || LocalDateTime.now().isAfter(entry.expiry)) {
+            debugCodeStore.remove(key);
             return "";
         }
         return entry.code;
@@ -102,40 +123,45 @@ public class VerificationCodeService {
      * @return 是否验证通过
      */
     public boolean verifyCode(String contact, String code) {
-        String storedCode;
+        String submittedHash = codeHash(contact, code);
+        String storedHash;
 
         // 从Redis或内存读取验证码
         if (redissonClient != null) {
             String key = codeKey(contact);
             RBucket<String> bucket = redissonClient.getBucket(key);
-            storedCode = bucket.get();
-            if (storedCode == null) {
+            storedHash = bucket.get();
+            if (storedHash == null) {
                 log.warn("验证码不存在（Redis）: {}", PrivacySanitizer.maskContact(contact));
                 return false;
             }
-            if (!storedCode.equals(code)) {
+            if (!constantEquals(storedHash, submittedHash)) {
                 log.warn("验证码错误: {}", PrivacySanitizer.maskContact(contact));
                 return false;
             }
             // 验证成功后删除（一次性）
             bucket.delete();
+            debugCodeStore.remove(key);
         } else {
-            CodeEntry entry = codeStore.get(contact);
+            String key = codeKey(contact);
+            CodeEntry entry = codeStore.get(key);
             if (entry == null) {
                 log.warn("验证码不存在（内存）: {}", PrivacySanitizer.maskContact(contact));
                 return false;
             }
             if (LocalDateTime.now().isAfter(entry.expiry)) {
-                codeStore.remove(contact);
+                codeStore.remove(key);
+                debugCodeStore.remove(key);
                 log.warn("验证码已过期: {}", PrivacySanitizer.maskContact(contact));
                 return false;
             }
-            if (!entry.code.equals(code)) {
+            if (!constantEquals(entry.codeHash, submittedHash)) {
                 log.warn("验证码错误: {}", PrivacySanitizer.maskContact(contact));
                 return false;
             }
             // 验证成功后删除
-            codeStore.remove(contact);
+            codeStore.remove(key);
+            debugCodeStore.remove(key);
         }
 
         log.info("验证码验证成功: {}", PrivacySanitizer.maskContact(contact));
@@ -143,21 +169,44 @@ public class VerificationCodeService {
     }
 
     private void removeStoredCode(String contact) {
+        String key = codeKey(contact);
         if (redissonClient != null) {
-            redissonClient.getBucket(codeKey(contact)).delete();
+            redissonClient.getBucket(key).delete();
         } else {
-            codeStore.remove(contact);
+            codeStore.remove(key);
         }
+        debugCodeStore.remove(key);
     }
 
     private String codeKey(String contact) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            String normalized = contact == null ? "" : contact.trim().toLowerCase(Locale.ROOT);
-            return "verification_code:" + HexFormat.of().formatHex(digest.digest(normalized.getBytes(StandardCharsets.UTF_8)));
+            return "verification_code:" + HexFormat.of().formatHex(digest.digest(normalizeContact(contact).getBytes(StandardCharsets.UTF_8)));
         } catch (Exception exception) {
             throw new IllegalStateException("验证码Key计算失败", exception);
         }
+    }
+
+    private String codeHash(String contact, String code) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            String normalizedCode = code == null ? "" : code.trim();
+            String material = normalizeContact(contact) + ":" + normalizedCode;
+            return HexFormat.of().formatHex(digest.digest(material.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception exception) {
+            throw new IllegalStateException("验证码Hash计算失败", exception);
+        }
+    }
+
+    private String normalizeContact(String contact) {
+        return contact == null ? "" : contact.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private boolean constantEquals(String first, String second) {
+        if (first == null || second == null) {
+            return false;
+        }
+        return MessageDigest.isEqual(first.getBytes(StandardCharsets.UTF_8), second.getBytes(StandardCharsets.UTF_8));
     }
 
     private String generateCode() {

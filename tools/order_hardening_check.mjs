@@ -68,7 +68,7 @@ const order = await request('/admin/orders', {
 });
 
 const portal = await loginAccount({ contact, displayName: '订单硬化验证同学' });
-const studentHeaders = { 'X-Student-Token': portal.account.token };
+const studentHeaders = { 'X-Student-Token': (portal.sessionToken || portal.account.token) };
 
 const queriedBySpacedId = await request(`/public/orders/${encodeURIComponent(`  ${order.id}  `)}`, {
   headers: studentHeaders

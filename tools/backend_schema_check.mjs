@@ -49,6 +49,10 @@ function assert(condition, message) {
   }
 }
 
+function hasPublicMethod(source, method) {
+  return new RegExp(`public\\s+(?:synchronized\\s+)?[\\w<>?,\\s]+\\s+${method}\\s*\\(`).test(source);
+}
+
 const requiredTables = [
   'admin_roles',
   'admin_permissions',
@@ -208,6 +212,7 @@ const migratedMethods = [
   'readStylePresets',
   'writeStylePresets',
   'readStudentAccounts',
+  'readStudentAccountByTokenHash',
   'writeStudentAccounts',
   'readServicePackages',
   'writeServicePackages',
@@ -219,9 +224,10 @@ const migratedMethods = [
   'writeTrafficEvents'
 ];
 for (const method of migratedMethods) {
-  assert(jdbcStore.includes(`public synchronized`) && jdbcStore.includes(`${method}(`), `JDBC store should implement ${method}`);
+  assert(hasPublicMethod(jdbcStore, method), `JDBC store should implement ${method}`);
   assert(!jdbcStore.includes(`${method}() { return fallback.`), `${method} should not fall back to JsonStore`);
 }
+assert(!/public\s+synchronized\s+[^\n]+read[A-Za-z0-9_]+\s*\(/.test(jdbcStore), 'JDBC read methods should not serialize callers with synchronized');
 
 console.log(JSON.stringify({
   ok: true,
