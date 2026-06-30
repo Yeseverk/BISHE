@@ -43,6 +43,8 @@ const analytics = files['lib/analytics.ts'];
 const catalog = files['lib/catalog.ts'];
 const orderPage = files['pages/OrderPage.tsx'];
 const paymentPage = files['pages/PaymentPage.tsx'];
+const orderWorkspace = files['hooks/useOrderWorkspace.ts'] || orderPage;
+const paymentFlow = files['hooks/usePaymentFlow.ts'] || paymentPage;
 const accountPage = files['pages/AccountPage.tsx'];
 const configPage = files['pages/ConfigPage.tsx'];
 const homePage = files['pages/HomePage.tsx'];
@@ -99,9 +101,9 @@ for (const eventType of ['PAGE_VIEW', 'CTA_CLICK', 'FORM_SUBMIT', 'ACCOUNT_LOGIN
   assert(allSource.includes(eventType), `traffic event missing: ${eventType}`);
 }
 
-assert(orderPage.includes('fetchOrderTickets'), 'order page should load after-sales tickets');
-assert(orderPage.includes('createTicket'), 'order page should create after-sales tickets');
-assert(paymentPage.includes('createPayment'), 'payment page should create backend payment records');
+assert(orderWorkspace.includes('fetchOrderTickets'), 'order workspace should load after-sales tickets');
+assert(orderWorkspace.includes('createTicket'), 'order workspace should create after-sales tickets');
+assert(paymentFlow.includes('createPayment'), 'payment flow should create backend payment records');
 assert(!paymentPage.includes('setPaid(true)'), 'payment page must not fake local paid success');
 assert(allSource.includes('codeCooldown'), 'account login should protect send-code with cooldown');
 assert(allSource.includes('refreshPortal'), 'account page should support portal refresh');
