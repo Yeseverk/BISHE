@@ -23,10 +23,6 @@
   --danger: #d63855;
 }
 
-:root[data-theme="dark"] {
-  color-scheme: light;
-}
-
 * {
   box-sizing: border-box;
 }

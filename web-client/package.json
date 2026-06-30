@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5300 --strictPort",
     "build": "tsc -b && vite build",
+    "check:architecture": "node ../tools/frontend_architecture_check.mjs",
     "check:contract": "node ../tools/frontend_contract_check.mjs",
     "smoke": "node ../tools/smoke_check.mjs",
     "preview": "node ../tools/serve_frontend.mjs",

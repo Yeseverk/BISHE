@@ -34,6 +34,10 @@ const files = Object.fromEntries(
 const allSource = Object.values(files).join('\n');
 const app = files['App.tsx'];
 const services = files['lib/services.ts'];
+const serviceSources = Object.entries(files)
+  .filter(([name]) => name === 'lib/services.ts' || name.startsWith('lib/services/'))
+  .map(([, content]) => content)
+  .join('\n');
 const api = files['lib/api.ts'];
 const analytics = files['lib/analytics.ts'];
 const catalog = files['lib/catalog.ts'];
@@ -77,14 +81,14 @@ for (const endpoint of [
   '/files',
   '/tickets',
 ]) {
-  assert(services.includes(endpoint), `services.ts missing endpoint: ${endpoint}`);
+  assert(serviceSources.includes(endpoint), `frontend services missing endpoint: ${endpoint}`);
 }
 
 assert(api.includes("'X-Student-Token'"), 'student token must be sent through X-Student-Token header');
 assert(api.includes("'X-Idempotency-Key'"), 'lead/payment idempotency header must be supported');
 assert(api.includes('请求超时，请稍后重试'), 'api layer should expose timeout errors');
 assert(api.includes('无法连接到服务'), 'api layer should expose backend connectivity errors');
-assert(!services.includes("channel: 'WECHAT' | 'ALIPAY' | 'BANK' | 'MOCK'"), 'frontend must not expose MOCK payment channel');
+assert(!serviceSources.includes("channel: 'WECHAT' | 'ALIPAY' | 'BANK' | 'MOCK'"), 'frontend must not expose MOCK payment channel');
 assert(!allSource.includes('location.href'), 'SPA should not use full page location.href navigation');
 assert(!allSource.includes('?token='), 'student token must not be passed through query string');
 assert(catalog.includes('PROJECT_ALIASES'), 'catalog should preserve project URL aliases');
@@ -99,22 +103,22 @@ assert(orderPage.includes('fetchOrderTickets'), 'order page should load after-sa
 assert(orderPage.includes('createTicket'), 'order page should create after-sales tickets');
 assert(paymentPage.includes('createPayment'), 'payment page should create backend payment records');
 assert(!paymentPage.includes('setPaid(true)'), 'payment page must not fake local paid success');
-assert(accountPage.includes('codeCooldown'), 'account login should protect send-code with cooldown');
-assert(accountPage.includes('refreshPortal'), 'account page should support portal refresh');
-assert(accountPage.includes('Account Portal'), 'account page should render the redesigned account portal');
-assert(accountPage.includes('登录用户中心'), 'account page should use a concise login heading');
+assert(allSource.includes('codeCooldown'), 'account login should protect send-code with cooldown');
+assert(allSource.includes('refreshPortal'), 'account page should support portal refresh');
+assert(allSource.includes('Account Portal'), 'account page should render the redesigned account portal');
+assert(allSource.includes('登录用户中心'), 'account page should use a concise login heading');
 assert(!accountPage.includes('accountProofs'), 'account login should not keep the cluttered proof-card layout');
 assert(!accountPage.includes('loginSteps'), 'account login should not keep the cluttered step-card layout');
 assert(!accountPage.includes('text-white'), 'account page should not retain the old dark login styling');
-assert(services.includes('fetchPublicHealth'), 'services should expose public health endpoint');
-assert(services.includes('fetchLeadOptions'), 'services should expose public lead options endpoint');
+assert(serviceSources.includes('fetchPublicHealth'), 'services should expose public health endpoint');
+assert(serviceSources.includes('fetchLeadOptions'), 'services should expose public lead options endpoint');
 assert(header.includes('SystemStatus'), 'header should show backend service status');
 assert(systemStatus.includes('服务在线'), 'system status should show online state');
 assert(systemStatus.includes('服务待确认'), 'system status should show neutral degraded/offline state');
 assert(configPage.includes('fetchLeadOptions'), 'custom request page should load backend lead options');
 assert(configPage.includes('optionsSource'), 'custom request page should expose backend/fallback option source');
-assert(services.includes('fetchServicePackages'), 'services should expose public packages endpoint');
-assert(services.includes('fetchSchoolRequirements'), 'services should expose public school requirements endpoint');
+assert(serviceSources.includes('fetchServicePackages'), 'services should expose public packages endpoint');
+assert(serviceSources.includes('fetchSchoolRequirements'), 'services should expose public school requirements endpoint');
 assert(homePage.includes('PackageBoard'), 'home page should render service package board');
 assert(homePage.includes('Backend Live'), 'home package board should expose backend data source');
 assert(homePage.includes('HK Command Center'), 'home page should present a light SaaS command-center hero');

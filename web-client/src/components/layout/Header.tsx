@@ -4,7 +4,6 @@ import { BRAND, NAV_LINKS } from '../../lib/brand';
 import { cartCount } from '../../lib/cart';
 import { getStudentToken } from '../../lib/services';
 import { cn } from '../../lib/cn';
-import ThemeToggle from '../ui/ThemeToggle';
 import SystemStatus from './SystemStatus';
 
 export default function Header() {
@@ -67,7 +66,6 @@ export default function Header() {
             <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
             搜索项目源码
           </Link>
-          <ThemeToggle />
           <Link
             to="/cart"
             className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-200 hover:text-blue-700"
